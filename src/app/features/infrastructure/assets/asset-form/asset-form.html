@@ -1,0 +1,79 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Installed Asset</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Rack</label>
+    <select class="form-select" formControlName="rackId">
+      <option [ngValue]="null" disabled>Select a rack</option>
+      @for (rack of racks(); track rack.rackId) {
+        <option [ngValue]="rack.rackId">{{ rack.rackLabel }} (#{{ rack.rackId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Customer ID <span class="text-muted">(optional)</span></label>
+    <input type="number" class="form-control" formControlName="customerId" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Asset Type</label>
+    <select class="form-select" formControlName="assetType">
+      <option value="" disabled>Select type</option>
+      <option value="Server">Server</option>
+      <option value="Switch">Switch</option>
+      <option value="Firewall">Firewall</option>
+      <option value="StorageArray">StorageArray</option>
+      <option value="PatchPanel">PatchPanel</option>
+      <option value="KVM">KVM</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Make</label>
+      <input type="text" class="form-control" formControlName="make" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Model</label>
+      <input type="text" class="form-control" formControlName="model" />
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Serial Number</label>
+    <input type="text" class="form-control" formControlName="serialNumber" />
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">U Position</label>
+      <input type="number" class="form-control" formControlName="unitPosition" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">U Height</label>
+      <input type="number" class="form-control" formControlName="unitHeight" />
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Power Draw (W)</label>
+    <input type="number" class="form-control" formControlName="powerDrawW" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Installed Date</label>
+    <input type="date" class="form-control" formControlName="installedDate" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

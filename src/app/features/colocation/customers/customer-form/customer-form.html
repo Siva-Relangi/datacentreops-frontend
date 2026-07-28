@@ -1,0 +1,54 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Customer</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Company Name</label>
+    <input type="text" class="form-control" formControlName="companyName" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Industry Segment</label>
+    <input type="text" class="form-control" formControlName="industrySegment" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Contact Person</label>
+    <input type="text" class="form-control" formControlName="contactPerson" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Account Manager ID <span class="text-muted">(optional)</span></label>
+    <input type="number" class="form-control" formControlName="accountManagerId" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">KYC Status</label>
+    <select class="form-select" formControlName="kycStatus">
+      <option value="PENDING">Pending</option>
+      <option value="VERIFIED">Verified</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </div>
+
+  @if (isEditMode) {
+    <div class="mb-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" formControlName="status">
+        <option value="ACTIVE">Active</option>
+        <option value="SUSPENDED">Suspended</option>
+        <option value="EXITING">Exiting</option>
+      </select>
+    </div>
+  }
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

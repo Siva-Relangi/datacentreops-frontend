@@ -1,0 +1,61 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Capacity Planning</h4>
+  <div class="d-flex gap-2">
+    <a routerLink="/capacity/reservations" class="btn btn-outline-primary btn-sm">Reservations & Allocation</a>
+    <button class="btn btn-outline-secondary btn-sm" (click)="loadSnapshots()">Refresh</button>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && snapshots().length === 0 && !errorMessage()) {
+  <div class="text-muted">No data halls found.</div>
+}
+
+<div class="row g-3">
+  @for (snap of snapshots(); track snap.hallId) {
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title mb-3">Hall #{{ snap.hallId }}</h6>
+
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Space</span>
+              <span>{{ snap.allocatedRacks }} / {{ snap.totalRacks }} racks ({{ snap.spaceUtilisationPercent | number:'1.0-1' }}%)</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar" [ngClass]="barClass(snap.spaceUtilisationPercent)" [style.width.%]="snap.spaceUtilisationPercent"></div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Power</span>
+              <span>{{ snap.allocatedPowerKW }} / {{ snap.totalPowerKW }} kW ({{ snap.powerUtilisationPercent | number:'1.0-1' }}%)</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar" [ngClass]="barClass(snap.powerUtilisationPercent)" [style.width.%]="snap.powerUtilisationPercent"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Cooling</span>
+              <span>{{ snap.coolingUsagePercent | number:'1.0-1' }}%</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar" [ngClass]="barClass(snap.coolingUsagePercent)" [style.width.%]="snap.coolingUsagePercent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

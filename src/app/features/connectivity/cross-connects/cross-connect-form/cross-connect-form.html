@@ -1,0 +1,106 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Cross-Connect</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 650px;">
+  <div class="mb-3">
+    <label class="form-label">Customer</label>
+    <select class="form-select" formControlName="customerId">
+      <option [ngValue]="null" disabled>Select a customer</option>
+      @for (c of customers(); track c.customerId) {
+        <option [ngValue]="c.customerId">{{ c.companyName }} (#{{ c.customerId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Rack <span class="text-muted">(optional)</span></label>
+      <select class="form-select" formControlName="rackId">
+        <option [ngValue]="null">None</option>
+        @for (r of racks(); track r.rackId) {
+          <option [ngValue]="r.rackId">{{ r.rackLabel }} (#{{ r.rackId }})</option>
+        }
+      </select>
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Asset <span class="text-muted">(optional)</span></label>
+      <select class="form-select" formControlName="assetId">
+        <option [ngValue]="null">None</option>
+        @for (a of assets(); track a.assetId) {
+          <option [ngValue]="a.assetId">{{ a.serialNumber }} (#{{ a.assetId }})</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Connection Type</label>
+    <select class="form-select" formControlName="connectionType">
+      <option value="" disabled>Select type</option>
+      <option value="FIBRE">Fibre</option>
+      <option value="COPPER">Copper</option>
+      <option value="COAXIAL">Coaxial</option>
+      <option value="DARK">Dark</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Port A</label>
+      <input type="text" class="form-control" formControlName="portA" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Port Z</label>
+      <input type="text" class="form-control" formControlName="portZ" />
+    </div>
+  </div>
+
+  @if (form.errors?.['portsMatch'] && form.get('portZ')?.touched) {
+    <div class="alert alert-danger py-2">Port A and Port Z cannot be the same</div>
+  }
+
+  <div class="mb-3">
+    <label class="form-label">Bandwidth</label>
+    <input type="text" class="form-control" formControlName="bandwidth" placeholder="e.g. 1Gbps, 10Gbps" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Carrier <span class="text-muted">(optional)</span></label>
+    <select class="form-select" formControlName="carrierId">
+      <option [ngValue]="null">None</option>
+      @for (c of carriers(); track c.carrierId) {
+        <option [ngValue]="c.carrierId">{{ c.carrierName }} (#{{ c.carrierId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Order Date</label>
+      <input type="date" class="form-control" formControlName="orderDate" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Provisioned Date</label>
+      <input type="date" class="form-control" formControlName="provisionedDate" />
+    </div>
+  </div>
+
+  @if (form.errors?.['dateOrderInvalid'] && form.get('provisionedDate')?.touched) {
+    <div class="alert alert-danger py-2">Provisioned date cannot be before order date</div>
+  }
+
+  <div class="mb-3">
+    <label class="form-label">Monthly Cost</label>
+    <input type="number" class="form-control" formControlName="monthlyCost" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

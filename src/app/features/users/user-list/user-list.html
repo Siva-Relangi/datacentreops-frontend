@@ -1,0 +1,53 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Users</h4>
+  <a routerLink="/users/new" class="btn btn-primary btn-sm">+ Add User</a>
+</div>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && users().length === 0 && !errorMessage()) {
+  <div class="text-muted">No users found.</div>
+}
+
+@if (users().length > 0) {
+  <table class="table table-hover bg-white">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users(); track user.userId) {
+        <tr>
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="badge bg-info text-dark">{{ user.role }}</span></td>
+          <td>{{ user.phone ?? '-' }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-success]="user.status === 'ACTIVE'"
+              [class.bg-secondary]="user.status === 'INACTIVE'"
+              [class.bg-danger]="user.status === 'SUSPENDED'">
+              {{ user.status }}
+            </span>
+          </td>
+          <td>
+            <a [routerLink]="['/users', user.userId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteUser(user.userId)">Delete</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

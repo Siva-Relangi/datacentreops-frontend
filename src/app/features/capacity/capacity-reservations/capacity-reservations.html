@@ -1,0 +1,95 @@
+<h4 class="mb-3">Capacity Reservations</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (!loading() && reservations().length === 0) {
+  <div class="text-muted mb-4">No reservations found.</div>
+}
+
+@if (reservations().length > 0) {
+  <table class="table table-hover bg-white mb-4">
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Hall</th>
+        <th>Reserved U</th>
+        <th>Reserved Power (kW)</th>
+        <th>Reservation Date</th>
+        <th>Expiry Date</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (res of reservations(); track res.reservationId) {
+        <tr>
+          <td>{{ res.customerId }}</td>
+          <td>{{ res.hallId }}</td>
+          <td>{{ res.reservedU }}</td>
+          <td>{{ res.reservedPowerKW }}</td>
+          <td>{{ res.reservationDate ?? '-' }}</td>
+          <td>{{ res.expiryDate ?? '-' }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-success]="res.status === 'ACTIVE'"
+              [class.bg-secondary]="res.status === 'EXPIRED'"
+              [class.bg-dark]="res.status === 'CANCELLED'">
+              {{ res.status }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteReservation(res.reservationId)">Delete</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<div class="card shadow-sm" style="max-width: 500px;">
+  <div class="card-body">
+    <h6 class="card-title mb-3">Allocate Racks to Contract</h6>
+
+    @if (allocationResult()) {
+      <div class="alert alert-success py-2">{{ allocationResult() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="allocate()">
+      <div class="mb-3">
+        <label class="form-label">Contract</label>
+
+        @if (isAdmin) {
+          <select class="form-select" formControlName="contractId">
+            <option [ngValue]="null" disabled>Select an active contract</option>
+            @for (contract of contracts(); track contract.contractId) {
+              <option [ngValue]="contract.contractId">
+                #{{ contract.contractId }} — Customer {{ contract.customerId }} ({{ contract.contractType }})
+              </option>
+            }
+          </select>
+        } @else {
+          <input type="number" class="form-control" formControlName="contractId" placeholder="Enter Contract ID" />
+          <small class="text-muted">Ask your Sales contact for the active contract ID.</small>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Data Hall</label>
+        <select class="form-select" formControlName="hallId">
+          <option [ngValue]="null" disabled>Select a hall</option>
+          @for (hall of halls(); track hall.hallId) {
+            <option [ngValue]="hall.hallId">{{ hall.hallName }} (#{{ hall.hallId }})</option>
+          }
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Allocate</button>
+    </form>
+  </div>
+</div>

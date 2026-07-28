@@ -1,0 +1,66 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Colocation Customers</h4>
+  <div class="d-flex gap-2">
+    <a routerLink="/colocation/contracts" class="btn btn-outline-primary btn-sm">View All Contracts</a>
+    <a routerLink="/colocation/customers/new" class="btn btn-primary btn-sm">+ Add Customer</a>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && customers().length === 0 && !errorMessage()) {
+  <div class="text-muted">No customers found.</div>
+}
+
+@if (customers().length > 0) {
+  <table class="table table-hover bg-white">
+    <thead>
+      <tr>
+        <th>Company Name</th>
+        <th>Industry</th>
+        <th>Contact Person</th>
+        <th>KYC Status</th>
+        <th>Account Manager</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (customer of customers(); track customer.customerId) {
+        <tr>
+          <td>{{ customer.companyName }}</td>
+          <td>{{ customer.industrySegment }}</td>
+          <td>{{ customer.contactPerson }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-success]="customer.kycStatus === 'VERIFIED'"
+              [class.bg-warning]="customer.kycStatus === 'PENDING'"
+              [class.bg-danger]="customer.kycStatus === 'REJECTED'">
+              {{ customer.kycStatus }}
+            </span>
+          </td>
+          <td>{{ customer.accountManagerId ?? '-' }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-success]="customer.status === 'ACTIVE'"
+              [class.bg-secondary]="customer.status === 'SUSPENDED'"
+              [class.bg-dark]="customer.status === 'EXITING'">
+              {{ customer.status }}
+            </span>
+          </td>
+          <td>
+            <a [routerLink]="['/colocation/contracts']" [queryParams]="{ customerId: customer.customerId }" class="btn btn-outline-primary btn-sm me-1">Contracts</a>
+            <a [routerLink]="['/colocation/customers', customer.customerId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteCustomer(customer.customerId)">Delete</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

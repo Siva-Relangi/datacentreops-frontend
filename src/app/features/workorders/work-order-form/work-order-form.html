@@ -1,0 +1,77 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Raise' }} Work Order</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 650px;">
+  <div class="mb-3">
+    <label class="form-label">Customer</label>
+    <select class="form-select" formControlName="customerId">
+      <option [ngValue]="null" disabled>Select a customer</option>
+      @for (customer of customers(); track customer.customerId) {
+        <option [ngValue]="customer.customerId">{{ customer.companyName }} (#{{ customer.customerId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Rack <span class="text-muted">(optional)</span></label>
+      <select class="form-select" formControlName="rackId">
+        <option [ngValue]="null">None</option>
+        @for (rack of racks(); track rack.rackId) {
+          <option [ngValue]="rack.rackId">{{ rack.rackLabel }} (#{{ rack.rackId }})</option>
+        }
+      </select>
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Asset <span class="text-muted">(optional)</span></label>
+      <select class="form-select" formControlName="assetId">
+        <option [ngValue]="null">None</option>
+        @for (asset of assets(); track asset.assetId) {
+          <option [ngValue]="asset.assetId">{{ asset.serialNumber }} (#{{ asset.assetId }})</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Request Type</label>
+    <select class="form-select" formControlName="requestType">
+      <option value="" disabled>Select type</option>
+      <option value="REMOTE_HANDS">Remote Hands</option>
+      <option value="SMART_HANDS">Smart Hands</option>
+      <option value="EQUIPMENT_INSTALL">Equipment Install</option>
+      <option value="EQUIPMENT_DECOMMISSION">Equipment Decommission</option>
+      <option value="MEDIA_ESCORT">Media Escort</option>
+      <option value="INSPECTION">Inspection</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea class="form-control" rows="3" formControlName="description"></textarea>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Priority</label>
+    <select class="form-select" formControlName="priority">
+      <option value="STANDARD">Standard</option>
+      <option value="URGENT">Urgent</option>
+      <option value="EMERGENCY">Emergency</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Requested By (User ID)</label>
+    <input type="number" class="form-control" formControlName="requestedById" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Submit' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

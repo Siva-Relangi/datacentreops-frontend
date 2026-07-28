@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Notes — Work Order #{{ workOrderId }}</h4>
+  <button class="btn btn-outline-secondary btn-sm" (click)="back()">Back to Work Orders</button>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="addNote()" class="bg-white p-3 rounded shadow-sm mb-4">
+  <div class="mb-2">
+    <textarea class="form-control" rows="2" placeholder="Add a note..." formControlName="noteText"></textarea>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <select class="form-select form-select-sm" style="width: auto;" formControlName="noteType">
+      <option value="ACTION">Action</option>
+      <option value="OBSERVATION">Observation</option>
+      <option value="CUSTOMER_UPDATE">Customer Update</option>
+      <option value="ESCALATION_NOTE">Escalation Note</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Add Note</button>
+  </div>
+</form>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (!loading() && notes().length === 0) {
+  <div class="text-muted">No notes yet.</div>
+}
+
+@for (note of notes(); track note.noteId) {
+  <div class="card mb-2">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="badge bg-secondary me-2">{{ note.noteType }}</span>
+          <span class="text-muted small">Author #{{ note.authorId ?? '-' }} · {{ note.createdDate | date:'short' }}</span>
+        </div>
+        <button class="btn btn-outline-danger btn-sm" (click)="deleteNote(note.noteId)">Delete</button>
+      </div>
+      <p class="mb-0 mt-1">{{ note.noteText }}</p>
+    </div>
+  </div>
+}

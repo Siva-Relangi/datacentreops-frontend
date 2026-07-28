@@ -1,0 +1,41 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Carrier Presence</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Carrier Name</label>
+    <input type="text" class="form-control" formControlName="carrierName" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Service Type</label>
+    <select class="form-select" formControlName="serviceType">
+      <option value="" disabled>Select type</option>
+      <option value="INTERNET">Internet</option>
+      <option value="MPLS">MPLS</option>
+      <option value="DIA">DIA</option>
+      <option value="CLOUD_ON_RAMP">Cloud On-Ramp</option>
+      <option value="WDM">WDM</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Data Centre ID</label>
+    <input type="number" class="form-control" formControlName="dataCentreId" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">MMR Cabinet ID <span class="text-muted">(optional)</span></label>
+    <input type="text" class="form-control" formControlName="mmrCabinetId" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

@@ -1,0 +1,72 @@
+<h4 class="mb-3">Audit Logs</h4>
+
+<form [formGroup]="filterForm" class="d-flex gap-2 align-items-end mb-3 bg-white p-3 rounded shadow-sm">
+  <div>
+    <label class="form-label small mb-1">Entity Type</label>
+    <select class="form-select form-select-sm" formControlName="entityType">
+      <option value="">Select type</option>
+      <option value="USER">User</option>
+      <option value="WORK_ORDER">Work Order</option>
+      <option value="DATA_HALL">Data Hall</option>
+      <option value="RACK">Rack</option>
+      <option value="ASSET">Asset</option>
+      <option value="CUSTOMER">Customer</option>
+      <option value="NOTIFICATION">Notification</option>
+      <option value="ENVIRONMENTAL">Environmental</option>
+      <option value="CAPACITY">Capacity</option>
+      <option value="CONNECTIVITY">Connectivity</option>
+    </select>
+  </div>
+  <div>
+    <label class="form-label small mb-1">Record ID</label>
+    <input type="number" class="form-control form-control-sm" formControlName="recordId" />
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" (click)="applyFilter()">Filter</button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilter()">Show All</button>
+</form>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-warning py-2">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && logs().length === 0 && !errorMessage()) {
+  <div class="text-muted">No audit logs found.</div>
+}
+
+@if (logs().length > 0) {
+  <table class="table table-hover bg-white">
+    <thead>
+      <tr>
+        <th>Audit ID</th>
+        <th>Action</th>
+        <th>Entity Type</th>
+        <th>Record ID</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (log of logs(); track log.auditId) {
+        <tr>
+          <td>{{ log.auditId }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-success]="log.action === 'CREATE'"
+              [class.bg-primary]="log.action === 'UPDATE'"
+              [class.bg-danger]="log.action === 'DELETE'"
+              [class.bg-info]="log.action === 'LOGIN' || log.action === 'REGISTER'"
+              [class.bg-warning]="log.action === 'ASSIGN' || log.action === 'ALLOCATE' || log.action === 'STATUS_CHANGE'">
+              {{ log.action }}
+            </span>
+          </td>
+          <td>{{ log.entityType }}</td>
+          <td>{{ log.recordId }}</td>
+          <td>{{ log.timestamp | date:'medium' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

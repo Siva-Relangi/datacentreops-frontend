@@ -1,0 +1,74 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} User</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" class="form-control" formControlName="name" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" formControlName="email" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">
+      Password
+      @if (isEditMode) {
+        <span class="text-muted">(leave blank to keep current password)</span>
+      }
+    </label>
+    <input type="password" class="form-control" formControlName="password" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Role</label>
+    <select class="form-select" formControlName="role">
+      <option value="" disabled>Select role</option>
+      <option value="COLO_CUSTOMER">Colo Customer</option>
+      <option value="DCOPS_ENGINEER">DCOps Engineer</option>
+      <option value="FACILITIES_ENGINEER">Facilities Engineer</option>
+      <option value="SALES_MANAGER">Sales Manager</option>
+      <option value="COMPLIANCE_OFFICER">Compliance Officer</option>
+      <option value="ADMIN">Admin</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Phone <span class="text-muted">(optional)</span></label>
+    <input type="text" class="form-control" formControlName="phone" />
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Organisation ID <span class="text-muted">(optional)</span></label>
+      <input type="number" class="form-control" formControlName="organisationId" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Data Centre ID <span class="text-muted">(optional)</span></label>
+      <input type="number" class="form-control" formControlName="dataCentreId" />
+    </div>
+  </div>
+
+  @if (isEditMode) {
+    <div class="mb-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" formControlName="status">
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </div>
+  }
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

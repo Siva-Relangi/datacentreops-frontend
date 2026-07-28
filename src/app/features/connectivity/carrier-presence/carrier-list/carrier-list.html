@@ -1,0 +1,53 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Carrier Presence</h4>
+  <div class="d-flex gap-2">
+    <a routerLink="/connectivity/cross-connects" class="btn btn-outline-primary btn-sm">View Cross-Connects</a>
+    <a routerLink="/connectivity/carriers/new" class="btn btn-primary btn-sm">+ Add Carrier</a>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && carriers().length === 0 && !errorMessage()) {
+  <div class="text-muted">No carriers found.</div>
+}
+
+@if (carriers().length > 0) {
+  <table class="table table-hover bg-white">
+    <thead>
+      <tr>
+        <th>Carrier Name</th>
+        <th>Service Type</th>
+        <th>Data Centre</th>
+        <th>MMR Cabinet</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (carrier of carriers(); track carrier.carrierId) {
+        <tr>
+          <td>{{ carrier.carrierName }}</td>
+          <td>{{ carrier.serviceType }}</td>
+          <td>{{ carrier.dataCentreId }}</td>
+          <td>{{ carrier.mmrCabinetId ?? '-' }}</td>
+          <td>
+            <span class="badge" [class.bg-success]="carrier.status === 'ACTIVE'" [class.bg-secondary]="carrier.status === 'INACTIVE'">
+              {{ carrier.status }}
+            </span>
+          </td>
+          <td>
+            <a [routerLink]="['/connectivity/carriers', carrier.carrierId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteCarrier(carrier.carrierId)">Delete</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

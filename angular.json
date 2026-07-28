@@ -59,7 +59,8 @@
               "buildTarget": "datacentreops-frontend:build:production"
             },
             "development": {
-              "buildTarget": "datacentreops-frontend:build:development"
+              "buildTarget": "datacentreops-frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

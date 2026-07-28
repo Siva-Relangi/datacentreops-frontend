@@ -1,0 +1,70 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Contract</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Customer</label>
+    <select class="form-select" formControlName="customerId">
+      <option [ngValue]="null" disabled>Select a customer</option>
+      @for (customer of customers(); track customer.customerId) {
+        <option [ngValue]="customer.customerId">{{ customer.companyName }} (#{{ customer.customerId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Contract Type</label>
+    <select class="form-select" formControlName="contractType">
+      <option value="" disabled>Select type</option>
+      <option value="RACK">Rack</option>
+      <option value="POWER">Power</option>
+      <option value="MIXED">Mixed</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Allocated Racks</label>
+      <input type="number" class="form-control" formControlName="allocatedRacks" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Power Committed (kW)</label>
+      <input type="number" class="form-control" formControlName="powerCommittedKW" />
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Monthly Cost</label>
+    <input type="number" class="form-control" formControlName="monthlyCost" />
+  </div>
+
+  <div class="row">
+    <div class="col mb-3">
+      <label class="form-label">Contract Start</label>
+      <input type="date" class="form-control" formControlName="contractStart" />
+    </div>
+    <div class="col mb-3">
+      <label class="form-label">Contract End</label>
+      <input type="date" class="form-control" formControlName="contractEnd" />
+    </div>
+  </div>
+
+  @if (form.errors?.['dateRangeInvalid'] && (form.get('contractEnd')?.touched)) {
+    <div class="alert alert-danger py-2">Contract end date cannot be before start date</div>
+  }
+
+  <div class="mb-3">
+    <label class="form-label">SLA Tier</label>
+    <input type="text" class="form-control" formControlName="slaTier" placeholder="e.g. Gold, Silver, Platinum" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

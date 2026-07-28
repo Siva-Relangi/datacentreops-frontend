@@ -1,0 +1,39 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Rack</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Data Hall</label>
+    <select class="form-select" formControlName="hallId">
+      <option [ngValue]="null" disabled>Select a data hall</option>
+      @for (hall of dataHalls(); track hall.hallId) {
+        <option [ngValue]="hall.hallId">{{ hall.hallName }} (#{{ hall.hallId }})</option>
+      }
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Rack Label</label>
+    <input type="text" class="form-control" formControlName="rackLabel" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Total U</label>
+    <input type="number" class="form-control" formControlName="totalU" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Max Power (kW)</label>
+    <input type="number" class="form-control" formControlName="maxPowerKW" />
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

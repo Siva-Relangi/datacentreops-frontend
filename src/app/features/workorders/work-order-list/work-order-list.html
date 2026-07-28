@@ -1,0 +1,89 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4>Work Orders</h4>
+  <a routerLink="/work-orders/new" class="btn btn-primary btn-sm">+ Raise Work Order</a>
+</div>
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (!loading() && workOrders().length === 0 && !errorMessage()) {
+  <div class="text-muted">No work orders found.</div>
+}
+
+@if (workOrders().length > 0) {
+  <table class="table table-hover bg-white">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Type</th>
+        <th>Priority</th>
+        <th>Assigned Engineer</th>
+        <th>Requested</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (order of workOrders(); track order.workOrderId) {
+        <tr>
+          <td>{{ order.workOrderId }}</td>
+          <td>{{ order.customerId }}</td>
+          <td>{{ order.requestType }}</td>
+          <td>
+            <span class="badge"
+              [class.bg-secondary]="order.priority === 'STANDARD'"
+              [class.bg-warning]="order.priority === 'URGENT'"
+              [class.bg-danger]="order.priority === 'EMERGENCY'">
+              {{ order.priority }}
+            </span>
+          </td>
+          <td>{{ order.assignedEngineerId ?? '-' }}</td>
+          <td>{{ order.requestedDate | date:'short' }}</td>
+          <td>
+            @if (canManage()) {
+              <select
+                class="form-select form-select-sm"
+                style="width: auto; display: inline-block;"
+                [value]="order.status"
+                (change)="onStatusChange(order, $any($event.target).value)">
+                <option value="OPEN">Open</option>
+                <option value="ASSIGNED">Assigned</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            } @else {
+              <span class="badge bg-info text-dark">{{ order.status }}</span>
+            }
+          </td>
+          <td class="text-nowrap">
+            <a [routerLink]="['/work-orders', order.workOrderId, 'notes']" class="btn btn-outline-secondary btn-sm me-1">Notes</a>
+
+            @if (isAdmin() && !order.assignedEngineerId) {
+                <select
+                class="form-select form-select-sm d-inline-block me-1"
+                style="width: auto;"
+                (change)="onAssign(order, $any($event.target).value)">
+                <option value="">Assign engineer...</option>
+                @for (engineer of engineers(); track engineer.userId) {
+                    <option [value]="engineer.userId">{{ engineer.name }}</option>
+                }
+                </select>
+            }
+
+            <a [routerLink]="['/work-orders', order.workOrderId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+            @if (canManage()) {
+                <button class="btn btn-outline-danger btn-sm" (click)="deleteOrder(order.workOrderId)">Delete</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

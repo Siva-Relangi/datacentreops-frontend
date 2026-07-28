@@ -1,0 +1,39 @@
+<h4 class="mb-3">Notifications</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (loading()) {
+  <div class="text-muted">Loading...</div>
+}
+
+@if (!loading() && notifications().length === 0) {
+  <div class="text-muted">No notifications.</div>
+}
+
+@for (n of notifications(); track n.notificationId) {
+  <div class="card mb-2" [class.border-primary]="n.status === 'UNREAD'">
+    <div class="card-body py-2">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <span class="badge bg-secondary me-2">{{ n.category }}</span>
+          @if (n.status === 'UNREAD') {
+            <span class="badge bg-primary me-2">New</span>
+          }
+          <span class="text-muted small">{{ n.createdDate | date:'short' }}</span>
+          <p class="mb-0 mt-1">{{ n.message }}</p>
+        </div>
+        <div class="d-flex gap-1 text-nowrap">
+          @if (n.status === 'UNREAD') {
+            <button class="btn btn-outline-primary btn-sm" (click)="markRead(n.notificationId)">Mark Read</button>
+          }
+          @if (n.status !== 'DISMISSED') {
+            <button class="btn btn-outline-secondary btn-sm" (click)="dismiss(n.notificationId)">Dismiss</button>
+          }
+          <button class="btn btn-outline-danger btn-sm" (click)="deleteNotification(n.notificationId)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,50 @@
+<h4 class="mb-4">{{ isEditMode ? 'Edit' : 'Add' }} Data Hall</h4>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+  <div class="mb-3">
+    <label class="form-label">Data Centre ID</label>
+    <input type="number" class="form-control" formControlName="dataCentreId" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Hall Name</label>
+    <input type="text" class="form-control" formControlName="hallName" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Total Racks</label>
+    <input type="number" class="form-control" formControlName="totalRacks" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Total Power (kW)</label>
+    <input type="number" class="form-control" formControlName="totalPowerKW" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Cooling Capacity (kW)</label>
+    <input type="number" class="form-control" formControlName="coolingCapacityKW" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Tier Level</label>
+    <select class="form-select" formControlName="tierLevel">
+      <option value="" disabled>Select tier</option>
+      <option value="Tier1">Tier1</option>
+      <option value="Tier2">Tier2</option>
+      <option value="Tier3">Tier3</option>
+      <option value="Tier4">Tier4</option>
+    </select>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ isEditMode ? 'Update' : 'Create' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>
