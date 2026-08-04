@@ -18,6 +18,7 @@ export interface AuthResponse {
   userId: number;
   email: string;
   role: Role;
+  customerId: number | null;
 }
 
 export type Role =

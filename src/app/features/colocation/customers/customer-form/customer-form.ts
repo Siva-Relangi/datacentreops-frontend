@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ColoCustomerService } from '../../services/colo-customer.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-customer-form',
@@ -22,6 +23,7 @@ export class CustomerForm implements OnInit {
   constructor(
     private fb: FormBuilder,
     private customerService: ColoCustomerService,
+    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
   ) {
@@ -41,6 +43,12 @@ export class CustomerForm implements OnInit {
       this.isEditMode = true;
       this.customerId = Number(idParam);
       this.loadCustomer(this.customerId);
+    } else {
+      // Auto-fill Account Manager ID with the logged-in user's own ID on create
+      const currentUser = this.authService.currentUser();
+      if (currentUser) {
+        this.form.patchValue({ accountManagerId: currentUser.userId });
+      }
     }
   }
 
@@ -68,7 +76,6 @@ export class CustomerForm implements OnInit {
     this.errorMessage.set(null);
 
     const raw = this.form.getRawValue();
-    // On create, don't send status at all — let backend default to ACTIVE
     const payload = this.isEditMode ? raw : { ...raw, status: undefined };
 
     const request$ = this.isEditMode && this.customerId

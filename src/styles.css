@@ -1,3 +1,50 @@
 /* You can add global styles to this file, and also import other style files */
-@import "bootstrap/dist/css/bootstrap.min.css";
-@import "bootstrap-icons/font/bootstrap-icons.css";
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* Force tables to keep natural width and scroll horizontally on small screens,
+   instead of squeezing columns/buttons into unreadable wrapped stacks */
+.table-responsive table {
+  min-width: 720px;
+}
+
+/* Prevent action buttons in the last column from wrapping onto separate lines */
+.table-responsive td:last-child,
+.table-responsive th:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  /* Compact typography and controls on phones */
+
+  .table .form-select-sm {
+    font-size: 0.75rem;
+    padding: 0.2rem 1.5rem 0.2rem 0.5rem;
+    min-width: 115px;
+  }
+
+  .table .btn {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .table .form-select-sm {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  h4 {
+    font-size: 1.25rem;
+  }
+
+  .card-body {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .d-flex.justify-content-between {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+}

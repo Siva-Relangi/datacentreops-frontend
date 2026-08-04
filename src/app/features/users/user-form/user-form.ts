@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../services/user.service';
+import { ColoCustomerService } from '../../colocation/services/colo-customer.service';
+import { CustomerResponse } from '../../colocation/models/colo-customer.model';
 
 @Component({
   selector: 'app-user-form',
@@ -19,25 +21,33 @@ export class UserForm implements OnInit {
   loading = signal(false);
   errorMessage = signal<string | null>(null);
 
+  customers = signal<CustomerResponse[]>([]);
+
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
+    private customerService: ColoCustomerService,
     private route: ActivatedRoute,
     private router: Router
   ) {
     this.form = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      password: [''], // required only on create — validated dynamically below
+      password: [''],
       role: ['', [Validators.required]],
       phone: [''],
       organisationId: [null],
       dataCentreId: [null],
-      status: ['ACTIVE']
+      status: ['ACTIVE'],
+      customerId: [null]
     });
   }
 
   ngOnInit(): void {
+    this.customerService.getAll().subscribe({
+      next: (customers) => this.customers.set(customers),
+      error: () => {} // non-critical; dropdown just stays empty if this fails
+    });
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.isEditMode = true;

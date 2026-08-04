@@ -2,7 +2,9 @@
   <h4>Data Halls</h4>
   <div class="d-flex gap-2">
     <a routerLink="/infrastructure/racks" class="btn btn-outline-primary btn-sm">View All Racks</a>
-    <a routerLink="/infrastructure/data-halls/new" class="btn btn-primary btn-sm">+ Add Data Hall</a>
+    @if (isAdmin) {
+      <a routerLink="/infrastructure/data-halls/new" class="btn btn-primary btn-sm">+ Add Data Hall</a>
+    }
   </div>
 </div>
 
@@ -40,20 +42,31 @@
           <td>{{ hall.totalPowerKW }}</td>
           <td>{{ hall.coolingCapacityKW }}</td>
           <td>
-            <select
-              class="form-select form-select-sm"
-              style="width: auto; display: inline-block;"
-              [value]="hall.status"
-              (change)="onStatusChange(hall, $any($event.target).value)">
-              <option value="OPERATIONAL">Operational</option>
-              <option value="MAINTENANCE">Maintenance</option>
-              <option value="DECOMMISSIONED">Decommissioned</option>
-            </select>
+            @if (isAdmin) {
+              <select
+                class="form-select form-select-sm"
+                style="width: auto; display: inline-block;"
+                [value]="hall.status"
+                (change)="onStatusChange(hall, $any($event.target).value)">
+                <option value="OPERATIONAL">Operational</option>
+                <option value="MAINTENANCE">Maintenance</option>
+                <option value="DECOMMISSIONED">Decommissioned</option>
+              </select>
+            } @else {
+              <span class="badge"
+                [class.bg-success]="hall.status === 'OPERATIONAL'"
+                [class.bg-warning]="hall.status === 'MAINTENANCE'"
+                [class.bg-secondary]="hall.status === 'DECOMMISSIONED'">
+                {{ hall.status }}
+              </span>
+            }
           </td>
           <td>
             <a [routerLink]="['/infrastructure/racks']" [queryParams]="{ hallId: hall.hallId }" class="btn btn-outline-primary btn-sm me-1">Racks</a>
-            <a [routerLink]="['/infrastructure/data-halls', hall.hallId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteHall(hall.hallId)">Delete</button>
+            @if (isAdmin) {
+              <a [routerLink]="['/infrastructure/data-halls', hall.hallId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+              <button class="btn btn-outline-danger btn-sm" (click)="deleteHall(hall.hallId)">Delete</button>
+            }
           </td>
         </tr>
       }

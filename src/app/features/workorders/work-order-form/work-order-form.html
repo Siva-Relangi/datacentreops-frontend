@@ -7,16 +7,23 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 650px;">
   <div class="mb-3">
     <label class="form-label">Customer</label>
-    <select class="form-select" formControlName="customerId">
-      <option [ngValue]="null" disabled>Select a customer</option>
-      @for (customer of customers(); track customer.customerId) {
-        <option [ngValue]="customer.customerId">{{ customer.companyName }} (#{{ customer.customerId }})</option>
+    @if (isColoCustomer) {
+      <input type="text" class="form-control" value="Your Company (auto-linked)" disabled />
+    } @else {
+      <select class="form-select" formControlName="customerId">
+        <option [ngValue]="null">Select a customer</option>
+        @for (customer of customers(); track customer.customerId) {
+          <option [ngValue]="customer.customerId">{{ customer.companyName }} (#{{ customer.customerId }})</option>
+        }
+      </select>
+      @if (form.get('customerId')?.invalid && form.get('customerId')?.touched) {
+        <div class="text-danger small mt-1">Please select a customer</div>
       }
-    </select>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Rack <span class="text-muted">(optional)</span></label>
       <select class="form-select" formControlName="rackId">
         <option [ngValue]="null">None</option>
@@ -25,7 +32,7 @@
         }
       </select>
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Asset <span class="text-muted">(optional)</span></label>
       <select class="form-select" formControlName="assetId">
         <option [ngValue]="null">None</option>
@@ -37,9 +44,14 @@
   </div>
 
   <div class="mb-3">
+    <label class="form-label">Related Environmental Incident <span class="text-muted">(optional)</span></label>
+    <input type="number" class="form-control" formControlName="incidentId" placeholder="Incident ID, if this work order is responding to one" />
+  </div>
+
+  <div class="mb-3">
     <label class="form-label">Request Type</label>
     <select class="form-select" formControlName="requestType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="REMOTE_HANDS">Remote Hands</option>
       <option value="SMART_HANDS">Smart Hands</option>
       <option value="EQUIPMENT_INSTALL">Equipment Install</option>
@@ -47,11 +59,17 @@
       <option value="MEDIA_ESCORT">Media Escort</option>
       <option value="INSPECTION">Inspection</option>
     </select>
+    @if (form.get('requestType')?.invalid && form.get('requestType')?.touched) {
+      <div class="text-danger small mt-1">Please select a request type</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Description</label>
     <textarea class="form-control" rows="3" formControlName="description"></textarea>
+    @if (form.get('description')?.invalid && form.get('description')?.touched) {
+      <div class="text-danger small mt-1">Description is required</div>
+    }
   </div>
 
   <div class="mb-3">
@@ -66,6 +84,9 @@
   <div class="mb-3">
     <label class="form-label">Requested By (User ID)</label>
     <input type="number" class="form-control" formControlName="requestedById" />
+    @if (form.get('requestedById')?.invalid && form.get('requestedById')?.touched) {
+      <div class="text-danger small mt-1">Requested By is required</div>
+    }
   </div>
 
   <div class="d-flex gap-2">

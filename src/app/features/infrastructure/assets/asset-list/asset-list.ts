@@ -2,7 +2,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { InstalledAssetService } from '../../services/installed-asset.service';
-import { InstalledAssetResponse } from '../../models/installed-asset.model';
+import { InstalledAssetResponse, AssetStatus } from '../../models/installed-asset.model';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-asset-list',
@@ -16,10 +17,18 @@ export class AssetList implements OnInit {
   loading = signal(false);
   errorMessage = signal<string | null>(null);
   rackId: number | null = null;
+  isColoCustomer = false;
+  isPrivileged = false;
 
-  constructor(private assetService: InstalledAssetService, private route: ActivatedRoute) {}
+  constructor(
+    private assetService: InstalledAssetService,
+    private route: ActivatedRoute,
+    private authService: AuthService
+  ) {}
 
   ngOnInit(): void {
+    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
+    this.isPrivileged = this.authService.hasRole('DCOPS_ENGINEER', 'ADMIN');
     const rackIdParam = this.route.snapshot.queryParamMap.get('rackId');
     this.rackId = rackIdParam ? Number(rackIdParam) : null;
     this.loadAssets();
@@ -29,8 +38,16 @@ export class AssetList implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    const request$ = this.rackId
-      ? this.assetService.search(this.rackId)
+    const myCustomerId = this.isColoCustomer ? this.authService.customerId() : undefined;
+
+    if (this.isColoCustomer && !myCustomerId) {
+      this.errorMessage.set('Your account is not linked to a company yet. Please contact your Admin.');
+      this.loading.set(false);
+      return;
+    }
+
+    const request$ = (this.rackId || myCustomerId)
+      ? this.assetService.search(this.rackId ?? undefined, myCustomerId ?? undefined)
       : this.assetService.getAll();
 
     request$.subscribe({
@@ -38,15 +55,15 @@ export class AssetList implements OnInit {
         this.assets.set(assets);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Failed to load assets.');
+      error: (err) => {
+        this.errorMessage.set(err.error?.message || 'Failed to load assets.');
         this.loading.set(false);
       }
     });
   }
 
   onStatusChange(asset: InstalledAssetResponse, newStatus: string): void {
-    this.assetService.changeStatus(asset.assetId, newStatus as any).subscribe({
+    this.assetService.changeStatus(asset.assetId, newStatus as AssetStatus).subscribe({
       next: () => this.loadAssets(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to update status.')
     });
@@ -56,9 +73,7 @@ export class AssetList implements OnInit {
     if (!confirm('Delete this asset?')) return;
     this.assetService.delete(id).subscribe({
       next: () => this.loadAssets(),
-      error: (err) => {
-        this.errorMessage.set(err.error?.message || 'Failed to delete asset.');
-      } 
+      error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete asset.')
     });
   }
 }

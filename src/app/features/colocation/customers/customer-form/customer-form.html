@@ -4,24 +4,38 @@
   <div class="alert alert-danger">{{ errorMessage() }}</div>
 }
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 600px;">
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  class="bg-white p-4 rounded shadow-sm"
+  style="max-width: 600px"
+>
   <div class="mb-3">
     <label class="form-label">Company Name</label>
     <input type="text" class="form-control" formControlName="companyName" />
+    @if (form.get('companyName')?.invalid && form.get('companyName')?.touched) {
+      <div class="text-danger small mt-1">Company name is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Industry Segment</label>
     <input type="text" class="form-control" formControlName="industrySegment" />
+    @if (form.get('industrySegment')?.invalid && form.get('industrySegment')?.touched) {
+      <div class="text-danger small mt-1">Industry segment is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Contact Person</label>
     <input type="text" class="form-control" formControlName="contactPerson" />
+    @if (form.get('contactPerson')?.invalid && form.get('contactPerson')?.touched) {
+      <div class="text-danger small mt-1">Contact person is required</div>
+    }
   </div>
 
   <div class="mb-3">
-    <label class="form-label">Account Manager ID <span class="text-muted">(optional)</span></label>
+    <label class="form-label">Account Manager ID</label>
     <input type="number" class="form-control" formControlName="accountManagerId" />
   </div>
 

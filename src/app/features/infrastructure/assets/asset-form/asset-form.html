@@ -8,11 +8,14 @@
   <div class="mb-3">
     <label class="form-label">Rack</label>
     <select class="form-select" formControlName="rackId">
-      <option [ngValue]="null" disabled>Select a rack</option>
+      <option [ngValue]="null">Select a rack</option>
       @for (rack of racks(); track rack.rackId) {
         <option [ngValue]="rack.rackId">{{ rack.rackLabel }} (#{{ rack.rackId }})</option>
       }
     </select>
+    @if (form.get('rackId')?.invalid && form.get('rackId')?.touched) {
+      <div class="text-danger small mt-1">Please select a rack</div>
+    }
   </div>
 
   <div class="mb-3">
@@ -23,7 +26,7 @@
   <div class="mb-3">
     <label class="form-label">Asset Type</label>
     <select class="form-select" formControlName="assetType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="Server">Server</option>
       <option value="Switch">Switch</option>
       <option value="Firewall">Firewall</option>
@@ -31,14 +34,17 @@
       <option value="PatchPanel">PatchPanel</option>
       <option value="KVM">KVM</option>
     </select>
+    @if (form.get('assetType')?.invalid && form.get('assetType')?.touched) {
+      <div class="text-danger small mt-1">Please select an asset type</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Make</label>
       <input type="text" class="form-control" formControlName="make" />
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Model</label>
       <input type="text" class="form-control" formControlName="model" />
     </div>
@@ -47,22 +53,31 @@
   <div class="mb-3">
     <label class="form-label">Serial Number</label>
     <input type="text" class="form-control" formControlName="serialNumber" />
+    @if (form.get('serialNumber')?.invalid && form.get('serialNumber')?.touched) {
+      <div class="text-danger small mt-1">Serial number is required</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">U Position</label>
       <input type="number" class="form-control" formControlName="unitPosition" />
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">U Height</label>
       <input type="number" class="form-control" formControlName="unitHeight" />
+      @if (form.get('unitHeight')?.invalid && form.get('unitHeight')?.touched) {
+        <div class="text-danger small mt-1">U Height is required</div>
+      }
     </div>
   </div>
 
   <div class="mb-3">
     <label class="form-label">Power Draw (W)</label>
     <input type="number" class="form-control" formControlName="powerDrawW" />
+    @if (form.get('powerDrawW')?.invalid && form.get('powerDrawW')?.touched) {
+      <div class="text-danger small mt-1">Power draw is required</div>
+    }
   </div>
 
   <div class="mb-3">

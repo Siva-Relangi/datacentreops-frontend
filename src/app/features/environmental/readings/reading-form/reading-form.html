@@ -7,7 +7,12 @@
   <div class="alert alert-danger">{{ errorMessage() }}</div>
 }
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 550px;">
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  class="bg-white p-4 rounded shadow-sm"
+  style="max-width: 550px"
+>
   <div class="mb-3">
     <label class="form-label">Data Hall</label>
     <select class="form-select" formControlName="hallId">
@@ -16,33 +21,48 @@
         <option [ngValue]="hall.hallId">{{ hall.hallName }} (#{{ hall.hallId }})</option>
       }
     </select>
+    @if (form.get('hallId')?.invalid && form.get('hallId')?.touched) {
+      <div class="text-danger small mt-1">Please select a data hall</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Sensor ID</label>
     <input type="text" class="form-control" formControlName="sensorId" />
+    @if (form.get('sensorId')?.invalid && form.get('sensorId')?.touched) {
+      <div class="text-danger small mt-1">Sensor ID is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Reading Type</label>
     <select class="form-select" formControlName="readingType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="TEMPERATURE">Temperature</option>
       <option value="HUMIDITY">Humidity</option>
       <option value="POWER_DRAW">Power Draw</option>
       <option value="UPS_STATUS">UPS Status</option>
       <option value="COOLING_STATUS">Cooling Status</option>
     </select>
+    @if (form.get('readingType')?.invalid && form.get('readingType')?.touched) {
+      <div class="text-danger small mt-1">Please select a reading type</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Value</label>
       <input type="number" step="0.01" class="form-control" formControlName="value" />
+      @if (form.get('value')?.invalid && form.get('value')?.touched) {
+        <div class="text-danger small mt-1">Value must be greater than 0</div>
+      }
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Unit</label>
       <input type="text" class="form-control" formControlName="unit" placeholder="°C, %, kW..." />
+      @if (form.get('unit')?.invalid && form.get('unit')?.touched) {
+        <div class="text-danger small mt-1">Unit is required</div>
+      }
     </div>
   </div>
 

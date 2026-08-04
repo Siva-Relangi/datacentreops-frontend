@@ -4,12 +4,13 @@ export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 export interface UserRequest {
   name: string;
   email: string;
-  password?: string; // required on create, optional on edit (leave blank to keep existing)
+  password?: string;
   role: Role;
   phone?: string | null;
   organisationId?: number | null;
   dataCentreId?: number | null;
-  status?: UserStatus; // only applied if present (edit mode)
+  status?: UserStatus;
+  customerId?: number | null;
 }
 
 export interface UserResponse {
@@ -21,4 +22,5 @@ export interface UserResponse {
   phone: string | null;
   organisationId: number | null;
   dataCentreId: number | null;
+  customerId: number | null;
 }

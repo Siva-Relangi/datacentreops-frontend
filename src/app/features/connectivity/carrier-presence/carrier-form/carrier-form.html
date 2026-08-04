@@ -8,23 +8,32 @@
   <div class="mb-3">
     <label class="form-label">Carrier Name</label>
     <input type="text" class="form-control" formControlName="carrierName" />
+    @if (form.get('carrierName')?.invalid && form.get('carrierName')?.touched) {
+      <div class="text-danger small mt-1">Carrier name is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Service Type</label>
     <select class="form-select" formControlName="serviceType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="INTERNET">Internet</option>
       <option value="MPLS">MPLS</option>
       <option value="DIA">DIA</option>
       <option value="CLOUD_ON_RAMP">Cloud On-Ramp</option>
       <option value="WDM">WDM</option>
     </select>
+    @if (form.get('serviceType')?.invalid && form.get('serviceType')?.touched) {
+      <div class="text-danger small mt-1">Please select a service type</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Data Centre ID</label>
     <input type="number" class="form-control" formControlName="dataCentreId" />
+    @if (form.get('dataCentreId')?.invalid && form.get('dataCentreId')?.touched) {
+      <div class="text-danger small mt-1">Data Centre ID is required</div>
+    }
   </div>
 
   <div class="mb-3">

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CarrierPresenceService } from '../../services/carrier-presence.service';
 import { CarrierPresenceResponse } from '../../models/carrier-presence.model';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-carrier-list',
@@ -15,10 +16,12 @@ export class CarrierList implements OnInit {
   carriers = signal<CarrierPresenceResponse[]>([]);
   loading = signal(false);
   errorMessage = signal<string | null>(null);
+  isPrivileged = false;
 
-  constructor(private carrierService: CarrierPresenceService) {}
+  constructor(private carrierService: CarrierPresenceService, private authService: AuthService) {}
 
   ngOnInit(): void {
+    this.isPrivileged = this.authService.hasRole('DCOPS_ENGINEER', 'ADMIN');
     this.loadCarriers();
   }
 

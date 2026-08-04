@@ -15,7 +15,7 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './capacity-reservations.html',
-  styleUrl: './capacity-reservations.css'
+  styleUrl: './capacity-reservations.css',
 })
 export class CapacityReservations implements OnInit {
   reservations = signal<CapacityReservationResponse[]>([]);
@@ -34,11 +34,11 @@ export class CapacityReservations implements OnInit {
     private allocationService: AllocationService,
     private hallService: DataHallService,
     private contractService: ColoContractService,
-    private authService: AuthService
+    private authService: AuthService,
   ) {
     this.form = this.fb.group({
       contractId: [null, [Validators.required]],
-      hallId: [null, [Validators.required]]
+      hallId: [null, [Validators.required]],
     });
   }
 
@@ -48,13 +48,13 @@ export class CapacityReservations implements OnInit {
 
     this.hallService.getAll().subscribe({
       next: (halls) => this.halls.set(halls),
-      error: () => {}
+      error: () => {},
     });
 
     if (this.isAdmin) {
       this.contractService.search(undefined, 'ACTIVE').subscribe({
         next: (contracts) => this.contracts.set(contracts),
-        error: () => {}
+        error: () => {},
       });
     }
   }
@@ -70,7 +70,7 @@ export class CapacityReservations implements OnInit {
       error: (err) => {
         this.errorMessage.set(err.error?.message || 'Failed to load reservations.');
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -78,13 +78,14 @@ export class CapacityReservations implements OnInit {
     if (!confirm('Delete this reservation?')) return;
     this.reservationService.delete(id).subscribe({
       next: () => this.loadReservations(),
-      error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete reservation.')
+      error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete reservation.'),
     });
   }
 
   allocate(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.errorMessage.set('Please select both a contract and a data hall.');
       return;
     }
 
@@ -97,7 +98,7 @@ export class CapacityReservations implements OnInit {
     const payload = {
       contractId: this.form.value.contractId,
       hallId: this.form.value.hallId,
-      userId: currentUser.userId
+      userId: currentUser.userId,
     };
 
     this.allocationService.allocateRacks(payload).subscribe({
@@ -106,7 +107,7 @@ export class CapacityReservations implements OnInit {
         this.form.reset();
         this.loadReservations();
       },
-      error: (err) => this.errorMessage.set(err.error?.message || 'Allocation failed.')
+      error: (err) => this.errorMessage.set(err.error?.message || 'Allocation failed.'),
     });
   }
 }

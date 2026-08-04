@@ -11,6 +11,7 @@ import { CustomerResponse } from '../../../colocation/models/colo-customer.model
 import { RackResponse } from '../../../infrastructure/models/rack.model';
 import { InstalledAssetResponse } from '../../../infrastructure/models/installed-asset.model';
 import { CarrierPresenceResponse } from '../../models/carrier-presence.model';
+import { AuthService } from '../../../../core/services/auth.service';
 
 function portValidator(group: AbstractControl): ValidationErrors | null {
   const a = group.get('portA')?.value;
@@ -35,6 +36,8 @@ export class CrossConnectForm implements OnInit {
   form: FormGroup;
   crossConnectId: number | null = null;
   isEditMode = false;
+  isColoCustomer = false;
+  isAdmin = false;
 
   customers = signal<CustomerResponse[]>([]);
   racks = signal<RackResponse[]>([]);
@@ -50,6 +53,7 @@ export class CrossConnectForm implements OnInit {
     private rackService: RackService,
     private assetService: InstalledAssetService,
     private carrierService: CarrierPresenceService,
+    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
   ) {
@@ -69,10 +73,32 @@ export class CrossConnectForm implements OnInit {
   }
 
   ngOnInit(): void {
-    this.customerService.getAll().subscribe({ next: (c) => this.customers.set(c), error: () => {} });
-    this.rackService.getAll().subscribe({ next: (r) => this.racks.set(r), error: () => {} });
-    this.assetService.getAll().subscribe({ next: (a) => this.assets.set(a), error: () => {} });
-    this.carrierService.getAll().subscribe({ next: (c) => this.carriers.set(c), error: () => {} });
+    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
+    this.isAdmin = this.authService.role() === 'ADMIN';
+    const myCustomerId = this.isColoCustomer ? this.authService.customerId() : undefined;
+
+    // Customer dropdown: only SALES_MANAGER/ADMIN can fetch the full list
+    if (this.isAdmin) {
+      this.customerService.getAll().subscribe({
+        next: (c) => this.customers.set(c),
+        error: () => this.errorMessage.set('Failed to load customers for selection.')
+      });
+    }
+
+    // Rack/Asset dropdowns: scoped to own company for Customer, full list otherwise
+    const racks$ = this.isColoCustomer
+      ? this.rackService.search(undefined, myCustomerId ?? undefined)
+      : this.rackService.getAll();
+    const assets$ = this.isColoCustomer
+      ? this.assetService.search(undefined, myCustomerId ?? undefined)
+      : this.assetService.getAll();
+    racks$.subscribe({ next: (r) => this.racks.set(r), error: () => {} });
+    assets$.subscribe({ next: (a) => this.assets.set(a), error: () => {} });
+
+    // Carrier dropdown: only DCOPS_ENGINEER/ADMIN can fetch; Customer enters manually
+    if (!this.isColoCustomer) {
+      this.carrierService.getAll().subscribe({ next: (c) => this.carriers.set(c), error: () => {} });
+    }
 
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
@@ -89,6 +115,8 @@ export class CrossConnectForm implements OnInit {
           this.loading.set(false);
         }
       });
+    } else if (this.isColoCustomer && myCustomerId) {
+      this.form.patchValue({ customerId: myCustomerId });
     }
   }
 

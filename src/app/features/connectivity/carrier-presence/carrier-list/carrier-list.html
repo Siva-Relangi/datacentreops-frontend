@@ -2,7 +2,9 @@
   <h4>Carrier Presence</h4>
   <div class="d-flex gap-2">
     <a routerLink="/connectivity/cross-connects" class="btn btn-outline-primary btn-sm">View Cross-Connects</a>
-    <a routerLink="/connectivity/carriers/new" class="btn btn-primary btn-sm">+ Add Carrier</a>
+    @if (isPrivileged) {
+      <a routerLink="/connectivity/carriers/new" class="btn btn-primary btn-sm">+ Add Carrier</a>
+    }
   </div>
 </div>
 
@@ -43,8 +45,10 @@
             </span>
           </td>
           <td>
-            <a [routerLink]="['/connectivity/carriers', carrier.carrierId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteCarrier(carrier.carrierId)">Delete</button>
+            @if (isPrivileged) {
+              <a [routerLink]="['/connectivity/carriers', carrier.carrierId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
+              <button class="btn btn-outline-danger btn-sm" (click)="deleteCarrier(carrier.carrierId)">Delete</button>
+            }
           </td>
         </tr>
       }

@@ -8,11 +8,17 @@
   <div class="mb-3">
     <label class="form-label">Name</label>
     <input type="text" class="form-control" formControlName="name" />
+    @if (form.get('name')?.invalid && form.get('name')?.touched) {
+      <div class="text-danger small mt-1">Name is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Email</label>
     <input type="email" class="form-control" formControlName="email" />
+    @if (form.get('email')?.invalid && form.get('email')?.touched) {
+      <div class="text-danger small mt-1">Enter a valid email</div>
+    }
   </div>
 
   <div class="mb-3">
@@ -23,18 +29,34 @@
       }
     </label>
     <input type="password" class="form-control" formControlName="password" />
+    @if (form.get('password')?.invalid && form.get('password')?.touched) {
+      <div class="text-danger small mt-1">Password must be at least 6 characters</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Role</label>
     <select class="form-select" formControlName="role">
-      <option value="" disabled>Select role</option>
+      <option value="">Select role</option>
       <option value="COLO_CUSTOMER">Colo Customer</option>
       <option value="DCOPS_ENGINEER">DCOps Engineer</option>
       <option value="FACILITIES_ENGINEER">Facilities Engineer</option>
       <option value="SALES_MANAGER">Sales Manager</option>
       <option value="COMPLIANCE_OFFICER">Compliance Officer</option>
       <option value="ADMIN">Admin</option>
+    </select>
+    @if (form.get('role')?.invalid && form.get('role')?.touched) {
+      <div class="text-danger small mt-1">Please select a role</div>
+    }
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Linked Company <span class="text-muted">(only for Colo Customer role)</span></label>
+    <select class="form-select" formControlName="customerId">
+      <option [ngValue]="null">None</option>
+      @for (c of customers(); track c.customerId) {
+        <option [ngValue]="c.customerId">{{ c.companyName }} (#{{ c.customerId }})</option>
+      }
     </select>
   </div>
 
@@ -44,11 +66,11 @@
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Organisation ID <span class="text-muted">(optional)</span></label>
       <input type="number" class="form-control" formControlName="organisationId" />
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Data Centre ID <span class="text-muted">(optional)</span></label>
       <input type="number" class="form-control" formControlName="dataCentreId" />
     </div>

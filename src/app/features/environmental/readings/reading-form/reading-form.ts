@@ -11,7 +11,7 @@ import { DataHallResponse } from '../../../infrastructure/models/data-hall.model
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './reading-form.html',
-  styleUrl: './reading-form.css'
+  styleUrl: './reading-form.css',
 })
 export class ReadingForm implements OnInit {
   form: FormGroup;
@@ -24,14 +24,14 @@ export class ReadingForm implements OnInit {
     private fb: FormBuilder,
     private readingService: EnvironmentalReadingService,
     private hallService: DataHallService,
-    private router: Router
+    private router: Router,
   ) {
     this.form = this.fb.group({
       hallId: [null, [Validators.required]],
       sensorId: ['', [Validators.required]],
       readingType: ['', [Validators.required]],
       value: [null, [Validators.required, Validators.min(0.01)]],
-      unit: ['', [Validators.required]]
+      unit: ['', [Validators.required]],
     });
   }
 
@@ -42,6 +42,7 @@ export class ReadingForm implements OnInit {
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.errorMessage.set('Please fill in all required fields correctly.');
       return;
     }
 
@@ -53,7 +54,9 @@ export class ReadingForm implements OnInit {
       next: (result) => {
         this.loading.set(false);
         if (result.status === 'CRITICAL') {
-          this.successMessage.set('Reading logged — CRITICAL threshold breached, an incident has been created automatically.');
+          this.successMessage.set(
+            'Reading logged — CRITICAL threshold breached, an incident has been created automatically.',
+          );
         } else {
           this.successMessage.set('Reading logged successfully.');
         }
@@ -62,7 +65,7 @@ export class ReadingForm implements OnInit {
       error: (err) => {
         this.loading.set(false);
         this.errorMessage.set(err.error?.message || 'Failed to log reading.');
-      }
+      },
     });
   }
 

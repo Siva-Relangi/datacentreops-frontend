@@ -17,41 +17,44 @@
 
 @if (incidents().length > 0) {
   <table class="table table-hover bg-white">
-    <thead>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Hall</th>
+      <th>Type</th>
+      <th>Start Time</th>
+      <th>Resolved Time</th>
+      <th>Impact Summary</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (incident of incidents(); track incident.incidentId) {
       <tr>
-        <th>Hall</th>
-        <th>Type</th>
-        <th>Start Time</th>
-        <th>Resolved Time</th>
-        <th>Impact Summary</th>
-        <th>Status</th>
-        <th></th>
+        <td>{{ incident.incidentId }}</td>
+        <td>{{ incident.hallId }}</td>
+        <td>{{ incident.incidentType }}</td>
+        <td>{{ incident.startTime | date:'short' }}</td>
+        <td>{{ incident.resolvedTime ? (incident.resolvedTime | date:'short') : '-' }}</td>
+        <td class="text-truncate" style="max-width: 250px;">{{ incident.impactSummary }}</td>
+        <td>
+          <span class="badge"
+            [class.bg-danger]="incident.status === 'ACTIVE'"
+            [class.bg-success]="incident.status === 'RESOLVED'"
+            [class.bg-secondary]="incident.status === 'REPORTED'">
+            {{ incident.status }}
+          </span>
+        </td>
+        <td class="text-nowrap">
+          <a [routerLink]="['/work-orders/new']" [queryParams]="{ incidentId: incident.incidentId }" class="btn btn-outline-primary btn-sm me-1">Raise Work Order</a>
+          @if (incident.status === 'ACTIVE') {
+            <button class="btn btn-outline-success btn-sm me-1" (click)="resolveIncident(incident.incidentId)">Resolve</button>
+          }
+          <button class="btn btn-outline-danger btn-sm" (click)="deleteIncident(incident.incidentId)">Delete</button>
+        </td>
       </tr>
-    </thead>
-    <tbody>
-      @for (incident of incidents(); track incident.incidentId) {
-        <tr>
-          <td>{{ incident.hallId }}</td>
-          <td>{{ incident.incidentType }}</td>
-          <td>{{ incident.startTime | date:'short' }}</td>
-          <td>{{ incident.resolvedTime ? (incident.resolvedTime | date:'short') : '-' }}</td>
-          <td class="text-truncate" style="max-width: 250px;">{{ incident.impactSummary }}</td>
-          <td>
-            <span class="badge"
-              [class.bg-danger]="incident.status === 'ACTIVE'"
-              [class.bg-success]="incident.status === 'RESOLVED'"
-              [class.bg-secondary]="incident.status === 'REPORTED'">
-              {{ incident.status }}
-            </span>
-          </td>
-          <td class="text-nowrap">
-            @if (incident.status === 'ACTIVE') {
-              <button class="btn btn-outline-success btn-sm me-1" (click)="resolveIncident(incident.incidentId)">Resolve</button>
-            }
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteIncident(incident.incidentId)">Delete</button>
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+    }
+  </tbody>
+</table>
 }

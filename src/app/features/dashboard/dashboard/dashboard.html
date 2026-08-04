@@ -1,7 +1,7 @@
 <h4 class="mb-4">Dashboard</h4>
 
 <div class="row g-3 mb-4">
-  <div class="col-md-3">
+  <div class="col-sm-6 col-md-3">
     <div class="card shadow-sm">
       <div class="card-body">
         <div class="text-muted small">Unread Notifications</div>
@@ -11,7 +11,7 @@
   </div>
 
   @if (openWorkOrders() !== null) {
-    <div class="col-md-3">
+    <div class="col-sm-6 col-md-3">
       <div class="card shadow-sm">
         <div class="card-body">
           <div class="text-muted small">Open Work Orders</div>
@@ -22,7 +22,7 @@
   }
 
   @if (activeIncidents() !== null) {
-    <div class="col-md-3">
+    <div class="col-sm-6 col-md-3">
       <div class="card shadow-sm">
         <div class="card-body">
           <div class="text-muted small">Active Incidents</div>
@@ -33,7 +33,7 @@
   }
 
   @if (totalCustomers() !== null) {
-    <div class="col-md-3">
+    <div class="col-sm-6 col-md-3">
       <div class="card shadow-sm">
         <div class="card-body">
           <div class="text-muted small">Total Customers</div>
@@ -44,7 +44,7 @@
   }
 
   @if (activeContracts() !== null) {
-    <div class="col-md-3">
+    <div class="col-sm-6 col-md-3">
       <div class="card shadow-sm">
         <div class="card-body">
           <div class="text-muted small">Active Contracts</div>

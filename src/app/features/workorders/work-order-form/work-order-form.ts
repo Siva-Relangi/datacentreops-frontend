@@ -16,12 +16,13 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './work-order-form.html',
-  styleUrl: './work-order-form.css'
+  styleUrl: './work-order-form.css',
 })
 export class WorkOrderForm implements OnInit {
   form: FormGroup;
   workOrderId: number | null = null;
   isEditMode = false;
+  isColoCustomer = false;
 
   customers = signal<CustomerResponse[]>([]);
   racks = signal<RackResponse[]>([]);
@@ -37,7 +38,7 @@ export class WorkOrderForm implements OnInit {
     private assetService: InstalledAssetService,
     private authService: AuthService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
   ) {
     this.form = this.fb.group({
       customerId: [null, [Validators.required]],
@@ -47,23 +48,33 @@ export class WorkOrderForm implements OnInit {
       requestType: ['', [Validators.required]],
       description: ['', [Validators.required]],
       priority: ['STANDARD'],
-      requestedById: [null, [Validators.required]]
+      requestedById: [null, [Validators.required]],
     });
   }
 
   ngOnInit(): void {
-    this.customerService.getAll().subscribe({
-      next: (customers) => this.customers.set(customers),
-      error: () => this.errorMessage.set('Failed to load customers for selection.')
-    });
-    this.rackService.getAll().subscribe({
-      next: (racks) => this.racks.set(racks),
-      error: () => {}
-    });
-    this.assetService.getAll().subscribe({
-      next: (assets) => this.assets.set(assets),
-      error: () => {}
-    });
+    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
+    const myCustomerId = this.isColoCustomer ? this.authService.customerId() : undefined;
+
+    // Only fetch the full customer list (and show a dropdown) for roles allowed to see it
+    if (!this.isColoCustomer) {
+      this.customerService.getAll().subscribe({
+        next: (customers) => this.customers.set(customers),
+        error: () => this.errorMessage.set('Failed to load customers for selection.'),
+      });
+    }
+
+    // Scope Rack/Asset dropdowns to this customer's own equipment
+    const racks$ = this.isColoCustomer
+      ? this.rackService.search(undefined, myCustomerId ?? undefined)
+      : this.rackService.getAll();
+
+    const assets$ = this.isColoCustomer
+      ? this.assetService.search(undefined, myCustomerId ?? undefined)
+      : this.assetService.getAll();
+
+    racks$.subscribe({ next: (racks) => this.racks.set(racks), error: () => {} });
+    assets$.subscribe({ next: (assets) => this.assets.set(assets), error: () => {} });
 
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
@@ -71,10 +82,24 @@ export class WorkOrderForm implements OnInit {
       this.workOrderId = Number(idParam);
       this.loadWorkOrder(this.workOrderId);
     } else {
-      // Auto-fill requestedById with the logged-in user on create
       const currentUser = this.authService.currentUser();
       if (currentUser) {
         this.form.patchValue({ requestedById: currentUser.userId });
+      }
+
+      if (this.isColoCustomer) {
+        if (myCustomerId) {
+          this.form.patchValue({ customerId: myCustomerId });
+        } else {
+          this.errorMessage.set(
+            'Your account is not linked to a company yet. Please contact your Admin.',
+          );
+        }
+      }
+
+      const incidentIdParam = this.route.snapshot.queryParamMap.get('incidentId');
+      if (incidentIdParam) {
+        this.form.patchValue({ incidentId: Number(incidentIdParam) });
       }
     }
   }
@@ -89,7 +114,7 @@ export class WorkOrderForm implements OnInit {
       error: (err) => {
         this.errorMessage.set(err.error?.message || 'Failed to load work order.');
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -103,9 +128,10 @@ export class WorkOrderForm implements OnInit {
     this.errorMessage.set(null);
     const payload = this.form.getRawValue();
 
-    const request$ = this.isEditMode && this.workOrderId
-      ? this.workOrderService.update(this.workOrderId, payload)
-      : this.workOrderService.create(payload);
+    const request$ =
+      this.isEditMode && this.workOrderId
+        ? this.workOrderService.update(this.workOrderId, payload)
+        : this.workOrderService.create(payload);
 
     request$.subscribe({
       next: () => {
@@ -114,8 +140,10 @@ export class WorkOrderForm implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.errorMessage.set(err.error?.message || 'Failed to save work order. Check the values and try again.');
-      }
+        this.errorMessage.set(
+          err.error?.message || 'Failed to save work order. Check the values and try again.',
+        );
+      },
     });
   }
 

@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, OnDestroy } from '@angular/core';
+import { Component, computed, OnInit, OnDestroy, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../features/notifications/services/notification.service';
@@ -31,6 +31,7 @@ export class Shell implements OnInit, OnDestroy {
 
   currentUser;
   visibleMenuItems;
+  sidebarOpen = signal(false);
   private pollHandle: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -42,19 +43,34 @@ export class Shell implements OnInit, OnDestroy {
     this.visibleMenuItems = computed(() => {
       const role = this.authService.role();
       if (!role) return [];
-      return this.allMenuItems.filter(item => item.roles.includes(role));
+      return this.allMenuItems
+        .filter(item => item.roles.includes(role))
+        .map(item => {
+          if (item.path === '/infrastructure' && role === 'COLO_CUSTOMER') {
+            return { ...item, path: '/infrastructure/racks' };
+          }
+          return item;
+        });
     });
   }
 
   ngOnInit(): void {
     this.refreshCount();
-    this.pollHandle = setInterval(() => this.refreshCount(), 10000); // every 10s
+    this.pollHandle = setInterval(() => this.refreshCount(), 10000);
   }
 
   ngOnDestroy(): void {
     if (this.pollHandle) {
       clearInterval(this.pollHandle);
     }
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.set(!this.sidebarOpen());
+  }
+
+  closeSidebar(): void {
+    this.sidebarOpen.set(false);
   }
 
   private refreshCount(): void {

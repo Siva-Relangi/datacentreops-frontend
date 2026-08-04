@@ -8,26 +8,38 @@
   <div class="mb-3">
     <label class="form-label">Data Hall</label>
     <select class="form-select" formControlName="hallId">
-      <option [ngValue]="null" disabled>Select a data hall</option>
+      <option [ngValue]="null">Select a data hall</option>
       @for (hall of dataHalls(); track hall.hallId) {
         <option [ngValue]="hall.hallId">{{ hall.hallName }} (#{{ hall.hallId }})</option>
       }
     </select>
+    @if (form.get('hallId')?.invalid && form.get('hallId')?.touched) {
+      <div class="text-danger small mt-1">Please select a data hall</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Rack Label</label>
     <input type="text" class="form-control" formControlName="rackLabel" />
+    @if (form.get('rackLabel')?.invalid && form.get('rackLabel')?.touched) {
+      <div class="text-danger small mt-1">Rack label is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Total U</label>
     <input type="number" class="form-control" formControlName="totalU" />
+    @if (form.get('totalU')?.invalid && form.get('totalU')?.touched) {
+      <div class="text-danger small mt-1">Must be at least 1</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Max Power (kW)</label>
     <input type="number" class="form-control" formControlName="maxPowerKW" />
+    @if (form.get('maxPowerKW')?.invalid && form.get('maxPowerKW')?.touched) {
+      <div class="text-danger small mt-1">Must be greater than 0</div>
+    }
   </div>
 
   <div class="d-flex gap-2">

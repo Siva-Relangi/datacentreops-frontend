@@ -13,7 +13,7 @@ import { NotificationService } from '../../notifications/services/notification.s
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
   role;
@@ -29,7 +29,7 @@ export class Dashboard implements OnInit {
     private incidentService: EnvironmentalIncidentService,
     private customerService: ColoCustomerService,
     private contractService: ColoContractService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
   ) {
     this.role = this.authService.role;
   }
@@ -41,32 +41,33 @@ export class Dashboard implements OnInit {
     if (userId) {
       this.notificationService.byUser(userId, true).subscribe({
         next: (list) => this.unreadNotifications.set(list.length),
-        error: () => {}
+        error: () => {},
       });
     }
 
     if (role === 'COLO_CUSTOMER' || role === 'DCOPS_ENGINEER' || role === 'ADMIN') {
-      this.workOrderService.search(undefined, undefined, 'OPEN').subscribe({
+      const myCustomerId = role === 'COLO_CUSTOMER' ? this.authService.customerId() : undefined;
+      this.workOrderService.search(myCustomerId ?? undefined, undefined, 'OPEN').subscribe({
         next: (list) => this.openWorkOrders.set(list.length),
-        error: () => {}
+        error: () => {},
       });
     }
 
     if (role === 'FACILITIES_ENGINEER' || role === 'DCOPS_ENGINEER' || role === 'ADMIN') {
       this.incidentService.search(undefined, 'ACTIVE').subscribe({
         next: (list) => this.activeIncidents.set(list.length),
-        error: () => {}
+        error: () => {},
       });
     }
 
     if (role === 'SALES_MANAGER' || role === 'ADMIN') {
       this.customerService.getAll().subscribe({
         next: (list) => this.totalCustomers.set(list.length),
-        error: () => {}
+        error: () => {},
       });
       this.contractService.search(undefined, 'ACTIVE').subscribe({
         next: (list) => this.activeContracts.set(list.length),
-        error: () => {}
+        error: () => {},
       });
     }
   }

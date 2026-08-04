@@ -7,16 +7,26 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="bg-white p-4 rounded shadow-sm" style="max-width: 650px;">
   <div class="mb-3">
     <label class="form-label">Customer</label>
-    <select class="form-select" formControlName="customerId">
-      <option [ngValue]="null" disabled>Select a customer</option>
-      @for (c of customers(); track c.customerId) {
-        <option [ngValue]="c.customerId">{{ c.companyName }} (#{{ c.customerId }})</option>
-      }
-    </select>
+    @if (isColoCustomer) {
+      <input type="text" class="form-control" value="Your Company (auto-linked)" disabled />
+    } @else if (isAdmin) {
+      <select class="form-select" formControlName="customerId">
+        <option [ngValue]="null">Select a customer</option>
+        @for (c of customers(); track c.customerId) {
+          <option [ngValue]="c.customerId">{{ c.companyName }} (#{{ c.customerId }})</option>
+        }
+      </select>
+    } @else {
+      <input type="number" class="form-control" formControlName="customerId" placeholder="Enter Customer ID" />
+      <small class="text-muted">Ask Sales or your Admin for the customer's ID.</small>
+    }
+    @if (form.get('customerId')?.invalid && form.get('customerId')?.touched) {
+      <div class="text-danger small mt-1">Customer is required</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Rack <span class="text-muted">(optional)</span></label>
       <select class="form-select" formControlName="rackId">
         <option [ngValue]="null">None</option>
@@ -25,7 +35,7 @@
         }
       </select>
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Asset <span class="text-muted">(optional)</span></label>
       <select class="form-select" formControlName="assetId">
         <option [ngValue]="null">None</option>
@@ -39,22 +49,31 @@
   <div class="mb-3">
     <label class="form-label">Connection Type</label>
     <select class="form-select" formControlName="connectionType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="FIBRE">Fibre</option>
       <option value="COPPER">Copper</option>
       <option value="COAXIAL">Coaxial</option>
       <option value="DARK">Dark</option>
     </select>
+    @if (form.get('connectionType')?.invalid && form.get('connectionType')?.touched) {
+      <div class="text-danger small mt-1">Please select a connection type</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Port A</label>
       <input type="text" class="form-control" formControlName="portA" />
+      @if (form.get('portA')?.invalid && form.get('portA')?.touched) {
+        <div class="text-danger small mt-1">Port A is required</div>
+      }
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Port Z</label>
       <input type="text" class="form-control" formControlName="portZ" />
+      @if (form.get('portZ')?.invalid && form.get('portZ')?.touched) {
+        <div class="text-danger small mt-1">Port Z is required</div>
+      }
     </div>
   </div>
 
@@ -65,24 +84,31 @@
   <div class="mb-3">
     <label class="form-label">Bandwidth</label>
     <input type="text" class="form-control" formControlName="bandwidth" placeholder="e.g. 1Gbps, 10Gbps" />
+    @if (form.get('bandwidth')?.invalid && form.get('bandwidth')?.touched) {
+      <div class="text-danger small mt-1">Bandwidth is required</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Carrier <span class="text-muted">(optional)</span></label>
-    <select class="form-select" formControlName="carrierId">
-      <option [ngValue]="null">None</option>
-      @for (c of carriers(); track c.carrierId) {
-        <option [ngValue]="c.carrierId">{{ c.carrierName }} (#{{ c.carrierId }})</option>
-      }
-    </select>
+    @if (isColoCustomer) {
+      <input type="number" class="form-control" formControlName="carrierId" placeholder="Carrier ID, if known" />
+    } @else {
+      <select class="form-select" formControlName="carrierId">
+        <option [ngValue]="null">None</option>
+        @for (c of carriers(); track c.carrierId) {
+          <option [ngValue]="c.carrierId">{{ c.carrierName }} (#{{ c.carrierId }})</option>
+        }
+      </select>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Order Date</label>
       <input type="date" class="form-control" formControlName="orderDate" />
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Provisioned Date</label>
       <input type="date" class="form-control" formControlName="provisionedDate" />
     </div>
@@ -95,6 +121,9 @@
   <div class="mb-3">
     <label class="form-label">Monthly Cost</label>
     <input type="number" class="form-control" formControlName="monthlyCost" />
+    @if (form.get('monthlyCost')?.invalid && form.get('monthlyCost')?.touched) {
+      <div class="text-danger small mt-1">Monthly cost must be greater than 0</div>
+    }
   </div>
 
   <div class="d-flex gap-2">

@@ -19,6 +19,7 @@ export class WorkOrderList implements OnInit {
   engineers = signal<UserResponse[]>([]);
   loading = signal(false);
   errorMessage = signal<string | null>(null);
+  isColoCustomer = false;
 
   role!: () => string | null;
 
@@ -31,6 +32,7 @@ export class WorkOrderList implements OnInit {
   }
 
   ngOnInit(): void {
+    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
     this.loadWorkOrders();
     if (this.isAdmin()) {
       this.userService.search('DCOPS_ENGINEER').subscribe({
@@ -44,7 +46,19 @@ export class WorkOrderList implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.workOrderService.getAll().subscribe({
+    const myCustomerId = this.isColoCustomer ? this.authService.customerId() : undefined;
+
+    if (this.isColoCustomer && !myCustomerId) {
+      this.errorMessage.set('Your account is not linked to a company yet. Please contact your Admin.');
+      this.loading.set(false);
+      return;
+    }
+
+    const request$ = myCustomerId
+      ? this.workOrderService.search(myCustomerId)
+      : this.workOrderService.getAll();
+
+    request$.subscribe({
       next: (orders) => {
         this.workOrders.set(orders);
         this.loading.set(false);

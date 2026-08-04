@@ -8,45 +8,60 @@
   <div class="mb-3">
     <label class="form-label">Customer</label>
     <select class="form-select" formControlName="customerId">
-      <option [ngValue]="null" disabled>Select a customer</option>
+      <option [ngValue]="null">Select a customer</option>
       @for (customer of customers(); track customer.customerId) {
         <option [ngValue]="customer.customerId">{{ customer.companyName }} (#{{ customer.customerId }})</option>
       }
     </select>
+    @if (form.get('customerId')?.invalid && form.get('customerId')?.touched) {
+      <div class="text-danger small mt-1">Please select a customer</div>
+    }
   </div>
 
   <div class="mb-3">
     <label class="form-label">Contract Type</label>
     <select class="form-select" formControlName="contractType">
-      <option value="" disabled>Select type</option>
+      <option value="">Select type</option>
       <option value="RACK">Rack</option>
       <option value="POWER">Power</option>
       <option value="MIXED">Mixed</option>
     </select>
+    @if (form.get('contractType')?.invalid && form.get('contractType')?.touched) {
+      <div class="text-danger small mt-1">Please select a contract type</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Allocated Racks</label>
       <input type="number" class="form-control" formControlName="allocatedRacks" />
+      @if (form.get('allocatedRacks')?.invalid && form.get('allocatedRacks')?.touched) {
+        <div class="text-danger small mt-1">Must be at least 1</div>
+      }
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Power Committed (kW)</label>
       <input type="number" class="form-control" formControlName="powerCommittedKW" />
+      @if (form.get('powerCommittedKW')?.invalid && form.get('powerCommittedKW')?.touched) {
+        <div class="text-danger small mt-1">Must be greater than 0</div>
+      }
     </div>
   </div>
 
   <div class="mb-3">
     <label class="form-label">Monthly Cost</label>
     <input type="number" class="form-control" formControlName="monthlyCost" />
+    @if (form.get('monthlyCost')?.invalid && form.get('monthlyCost')?.touched) {
+      <div class="text-danger small mt-1">Must be greater than 0</div>
+    }
   </div>
 
   <div class="row">
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Contract Start</label>
       <input type="date" class="form-control" formControlName="contractStart" />
     </div>
-    <div class="col mb-3">
+    <div class="col-12 col-sm-6 mb-3">
       <label class="form-label">Contract End</label>
       <input type="date" class="form-control" formControlName="contractEnd" />
     </div>
@@ -59,6 +74,9 @@
   <div class="mb-3">
     <label class="form-label">SLA Tier</label>
     <input type="text" class="form-control" formControlName="slaTier" placeholder="e.g. Gold, Silver, Platinum" />
+    @if (form.get('slaTier')?.invalid && form.get('slaTier')?.touched) {
+      <div class="text-danger small mt-1">SLA tier is required</div>
+    }
   </div>
 
   <div class="d-flex gap-2">
