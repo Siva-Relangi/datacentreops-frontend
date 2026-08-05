@@ -22,6 +22,7 @@ export class CrossConnectList implements OnInit {
   constructor(private crossConnectService: CrossConnectService, private authService: AuthService) {}
 
   ngOnInit(): void {  
+    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
     this.isPrivileged = this.authService.hasRole('DCOPS_ENGINEER', 'ADMIN');
     this.loadAll();
   }
