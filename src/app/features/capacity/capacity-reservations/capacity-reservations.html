@@ -64,7 +64,7 @@
       <div class="mb-3">
         <label class="form-label">Contract</label>
 
-        @if (isAdmin) {
+        @if (canSeeContractDropdown) {
           <select class="form-select" formControlName="contractId">
             <option [ngValue]="null">Select an active contract</option>
             @for (contract of contracts(); track contract.contractId) {

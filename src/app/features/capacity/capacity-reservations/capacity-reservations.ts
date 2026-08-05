@@ -25,7 +25,7 @@ export class CapacityReservations implements OnInit {
   errorMessage = signal<string | null>(null);
   allocationResult = signal<string | null>(null);
 
-  isAdmin = false;
+  canSeeContractDropdown = false;
   form: FormGroup;
 
   constructor(
@@ -43,7 +43,7 @@ export class CapacityReservations implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isAdmin = this.authService.role() === 'ADMIN';
+    this.canSeeContractDropdown = this.authService.hasRole('ADMIN', 'DCOPS_ENGINEER');
     this.loadReservations();
 
     this.hallService.getAll().subscribe({
@@ -51,7 +51,7 @@ export class CapacityReservations implements OnInit {
       error: () => {},
     });
 
-    if (this.isAdmin) {
+    if (this.canSeeContractDropdown) {
       this.contractService.search(undefined, 'ACTIVE').subscribe({
         next: (contracts) => this.contracts.set(contracts),
         error: () => {},
