@@ -75,7 +75,6 @@ export class CapacityReservations implements OnInit {
   }
 
   deleteReservation(id: number): void {
-    if (!confirm('Delete this reservation?')) return;
     this.reservationService.delete(id).subscribe({
       next: () => this.loadReservations(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete reservation.'),

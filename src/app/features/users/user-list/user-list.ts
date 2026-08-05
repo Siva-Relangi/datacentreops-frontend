@@ -38,7 +38,6 @@ export class UserList implements OnInit {
   }
 
   deleteUser(id: number): void {
-    if (!confirm('Delete this user?')) return;
     this.userService.delete(id).subscribe({
       next: () => this.loadUsers(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete user.')

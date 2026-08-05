@@ -66,7 +66,6 @@ export class NotificationList implements OnInit {
   }
 
   deleteNotification(id: number): void {
-    if (!confirm('Delete this notification?')) return;
     this.notificationService.delete(id).subscribe({
       next: () => {
         this.loadNotifications();

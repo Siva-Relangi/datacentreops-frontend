@@ -38,7 +38,6 @@ export class ReadingList implements OnInit {
   }
 
   deleteReading(id: number): void {
-    if (!confirm('Delete this reading?')) return;
     this.readingService.delete(id).subscribe({
       next: () => this.loadReadings(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete reading.')

@@ -63,7 +63,6 @@ export class CrossConnectList implements OnInit {
   }
 
   deleteItem(id: number): void {
-    if (!confirm('Delete this cross-connect?')) return;
     this.crossConnectService.delete(id).subscribe({
       next: () => this.loadAll(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete cross-connect.')

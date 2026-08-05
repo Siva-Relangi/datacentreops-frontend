@@ -94,7 +94,6 @@ export class WorkOrderList implements OnInit {
   }
 
   deleteOrder(id: number): void {
-    if (!confirm('Delete this work order?')) return;
     this.workOrderService.delete(id).subscribe({
       next: () => this.loadWorkOrders(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete work order.')

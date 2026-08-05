@@ -45,7 +45,6 @@ export class IncidentList implements OnInit {
   }
 
   deleteIncident(id: number): void {
-    if (!confirm('Delete this incident?')) return;
     this.incidentService.delete(id).subscribe({
       next: () => this.loadIncidents(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete incident.')

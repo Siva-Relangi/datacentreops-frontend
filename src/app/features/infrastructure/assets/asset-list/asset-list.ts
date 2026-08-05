@@ -70,7 +70,6 @@ export class AssetList implements OnInit {
   }
 
   deleteAsset(id: number): void {
-    if (!confirm('Delete this asset?')) return;
     this.assetService.delete(id).subscribe({
       next: () => this.loadAssets(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete asset.')

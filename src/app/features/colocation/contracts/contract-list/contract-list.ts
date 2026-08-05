@@ -46,7 +46,6 @@ export class ContractList implements OnInit {
   }
 
   deleteContract(id: number): void {
-    if (!confirm('Delete this contract?')) return;
     this.contractService.delete(id).subscribe({
       next: () => this.loadContracts(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete contract.')

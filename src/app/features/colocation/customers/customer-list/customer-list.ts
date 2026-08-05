@@ -39,7 +39,6 @@ export class CustomerList implements OnInit {
   }
 
   deleteCustomer(id: number): void {
-    if (!confirm('Delete this customer?')) return;
     this.customerService.delete(id).subscribe({
       next: () => this.loadCustomers(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete customer.')
