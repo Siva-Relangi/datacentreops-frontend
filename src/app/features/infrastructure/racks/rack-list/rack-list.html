@@ -1,12 +1,48 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h4>Racks @if (hallId) { <span class="text-muted fs-6">(Hall #{{ hallId }})</span> }</h4>
+  <h4>
+    Racks
+    @if (hallId) {
+      <span class="text-muted fs-6">(Hall #{{ hallId }})</span>
+    }
+  </h4>
   <div class="d-flex gap-2">
-    <a routerLink="/infrastructure/assets" class="btn btn-outline-primary btn-sm">View All Assets</a>
+    <a routerLink="/infrastructure/assets" class="btn btn-outline-primary btn-sm"
+      >View All Assets</a
+    >
     @if (isAdmin) {
       <a routerLink="/infrastructure/racks/new" class="btn btn-primary btn-sm">+ Add Rack</a>
     }
   </div>
 </div>
+
+<form
+  [formGroup]="filterForm"
+  class="d-flex gap-2 align-items-end flex-wrap mb-3 bg-white p-3 rounded shadow-sm"
+>
+  <div>
+    <label class="form-label small mb-1">Hall ID</label>
+    <input
+      type="number"
+      class="form-control form-control-sm"
+      formControlName="hallId"
+      style="width: 120px"
+    />
+  </div>
+  <div>
+    <label class="form-label small mb-1">Status</label>
+    <select class="form-select form-select-sm" formControlName="status" style="width: 160px">
+      <option value="">All</option>
+      <option value="AVAILABLE">Available</option>
+      <option value="ALLOCATED">Allocated</option>
+      <option value="RESERVED">Reserved</option>
+      <option value="MAINTENANCE">Maintenance</option>
+    </select>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" (click)="applyFilter()">Filter</button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilter()">
+    Show All
+  </button>
+</form>
 
 @if (loading()) {
   <div class="text-muted">Loading...</div>
@@ -21,59 +57,75 @@
 }
 
 @if (racks().length > 0) {
-  <table class="table table-hover bg-white">
-    <thead>
-      <tr>
-        <th>Rack Label</th>
-        <th>Hall</th>
-        <th>Total U</th>
-        <th>Used U</th>
-        <th>Available U</th>
-        <th>Power (kW)</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (rack of racks(); track rack.rackId) {
+  <div class="table-responsive">
+    <table class="table table-hover bg-white">
+      <thead>
         <tr>
-          <td>{{ rack.rackLabel }}</td>
-          <td>{{ rack.hallId }}</td>
-          <td>{{ rack.totalU }}</td>
-          <td>{{ rack.usedU }}</td>
-          <td>{{ rack.availableU }}</td>
-          <td>{{ rack.allocatedPowerKW }} / {{ rack.maxPowerKW }}</td>
-          <td>
-            @if (isAdmin) {
-              <select
-                class="form-select form-select-sm"
-                style="width: auto; display: inline-block;"
-                [value]="rack.status"
-                (change)="onStatusChange(rack, $any($event.target).value)">
-                <option value="AVAILABLE">Available</option>
-                <option value="ALLOCATED">Allocated</option>
-                <option value="RESERVED">Reserved</option>
-                <option value="MAINTENANCE">Maintenance</option>
-              </select>
-            } @else {
-              <span class="badge"
-                [class.bg-success]="rack.status === 'AVAILABLE'"
-                [class.bg-primary]="rack.status === 'ALLOCATED'"
-                [class.bg-warning]="rack.status === 'RESERVED'"
-                [class.bg-secondary]="rack.status === 'MAINTENANCE'">
-                {{ rack.status }}
-              </span>
-            }
-          </td>
-          <td>
-            <a [routerLink]="['/infrastructure/assets']" [queryParams]="{ rackId: rack.rackId }" class="btn btn-outline-primary btn-sm me-1">Assets</a>
-            @if (isAdmin) {
-              <a [routerLink]="['/infrastructure/racks', rack.rackId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
-              <button class="btn btn-outline-danger btn-sm" (click)="deleteRack(rack.rackId)">Delete</button>
-            }
-          </td>
+          <th>Rack Label</th>
+          <th>Hall</th>
+          <th>Total U</th>
+          <th>Used U</th>
+          <th>Available U</th>
+          <th>Power (kW)</th>
+          <th>Status</th>
+          <th></th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (rack of racks(); track rack.rackId) {
+          <tr>
+            <td>{{ rack.rackLabel }}</td>
+            <td>{{ rack.hallId }}</td>
+            <td>{{ rack.totalU }}</td>
+            <td>{{ rack.usedU }}</td>
+            <td>{{ rack.availableU }}</td>
+            <td>{{ rack.allocatedPowerKW }} / {{ rack.maxPowerKW }}</td>
+            <td>
+              @if (isAdmin) {
+                <select
+                  class="form-select form-select-sm"
+                  style="width: auto; display: inline-block"
+                  [value]="rack.status"
+                  (change)="onStatusChange(rack, $any($event.target).value)"
+                >
+                  <option value="AVAILABLE">Available</option>
+                  <option value="ALLOCATED">Allocated</option>
+                  <option value="RESERVED">Reserved</option>
+                  <option value="MAINTENANCE">Maintenance</option>
+                </select>
+              } @else {
+                <span
+                  class="badge"
+                  [class.bg-success]="rack.status === 'AVAILABLE'"
+                  [class.bg-primary]="rack.status === 'ALLOCATED'"
+                  [class.bg-warning]="rack.status === 'RESERVED'"
+                  [class.bg-secondary]="rack.status === 'MAINTENANCE'"
+                >
+                  {{ rack.status }}
+                </span>
+              }
+            </td>
+            <td>
+              <a
+                [routerLink]="['/infrastructure/assets']"
+                [queryParams]="{ rackId: rack.rackId }"
+                class="btn btn-outline-primary btn-sm me-1"
+                >Assets</a
+              >
+              @if (isAdmin) {
+                <a
+                  [routerLink]="['/infrastructure/racks', rack.rackId, 'edit']"
+                  class="btn btn-outline-secondary btn-sm me-1"
+                  >Edit</a
+                >
+                <button class="btn btn-outline-danger btn-sm" (click)="deleteRack(rack.rackId)">
+                  Delete
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }
