@@ -112,7 +112,6 @@ export class RackList implements OnInit {
   }
 
   deleteRack(id: number): void {
-    if (!confirm('Delete this rack?')) return;
     this.rackService.delete(id).subscribe({
       next: () => this.loadRacks(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete rack.')

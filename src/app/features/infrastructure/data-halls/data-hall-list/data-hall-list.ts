@@ -84,7 +84,6 @@ export class DataHallList implements OnInit {
   }
 
   deleteHall(id: number): void {
-    if (!confirm('Delete this data hall?')) return;
     this.dataHallService.delete(id).subscribe({
       next: () => this.loadHalls(),
       error: (err) => this.errorMessage.set(err.error?.message || 'Failed to delete data hall.')

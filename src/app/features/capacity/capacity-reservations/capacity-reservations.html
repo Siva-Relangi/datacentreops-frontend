@@ -13,46 +13,55 @@
 }
 
 @if (reservations().length > 0) {
-  <table class="table table-hover bg-white mb-4">
-    <thead>
-      <tr>
-        <th>Customer</th>
-        <th>Hall</th>
-        <th>Reserved U</th>
-        <th>Reserved Power (kW)</th>
-        <th>Reservation Date</th>
-        <th>Expiry Date</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (res of reservations(); track res.reservationId) {
+  <div class="table-responsive">
+    <table class="table table-hover bg-white mb-4">
+      <thead>
         <tr>
-          <td>{{ res.customerId }}</td>
-          <td>{{ res.hallId }}</td>
-          <td>{{ res.reservedU }}</td>
-          <td>{{ res.reservedPowerKW }}</td>
-          <td>{{ res.reservationDate ?? '-' }}</td>
-          <td>{{ res.expiryDate ?? '-' }}</td>
-          <td>
-            <span class="badge"
-              [class.bg-success]="res.status === 'ACTIVE'"
-              [class.bg-secondary]="res.status === 'EXPIRED'"
-              [class.bg-dark]="res.status === 'CANCELLED'">
-              {{ res.status }}
-            </span>
-          </td>
-          <td>
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteReservation(res.reservationId)">Delete</button>
-          </td>
+          <th>Customer</th>
+          <th>Hall</th>
+          <th>Reserved U</th>
+          <th>Reserved Power (kW)</th>
+          <th>Reservation Date</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th></th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (res of reservations(); track res.reservationId) {
+          <tr>
+            <td>{{ res.customerId }}</td>
+            <td>{{ res.hallId }}</td>
+            <td>{{ res.reservedU }}</td>
+            <td>{{ res.reservedPowerKW }}</td>
+            <td>{{ res.reservationDate ?? '-' }}</td>
+            <td>{{ res.expiryDate ?? '-' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.bg-success]="res.status === 'ACTIVE'"
+                [class.bg-secondary]="res.status === 'EXPIRED'"
+                [class.bg-dark]="res.status === 'CANCELLED'"
+              >
+                {{ res.status }}
+              </span>
+            </td>
+            <td>
+              <button
+                class="btn btn-outline-danger btn-sm"
+                (click)="deleteReservation(res.reservationId)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }
 
-<div class="card shadow-sm" style="max-width: 500px;">
+<div class="card shadow-sm" style="max-width: 500px">
   <div class="card-body">
     <h6 class="card-title mb-3">Allocate Racks to Contract</h6>
 
@@ -69,12 +78,19 @@
             <option [ngValue]="null">Select an active contract</option>
             @for (contract of contracts(); track contract.contractId) {
               <option [ngValue]="contract.contractId">
-                #{{ contract.contractId }} — Customer {{ contract.customerId }} ({{ contract.contractType }})
+                #{{ contract.contractId }} — Customer {{ contract.customerId }} ({{
+                  contract.contractType
+                }})
               </option>
             }
           </select>
         } @else {
-          <input type="number" class="form-control" formControlName="contractId" placeholder="Enter Contract ID" />
+          <input
+            type="number"
+            class="form-control"
+            formControlName="contractId"
+            placeholder="Enter Contract ID"
+          />
           <small class="text-muted">Ask your Sales contact for the active contract ID.</small>
         }
         @if (form.get('contractId')?.invalid && form.get('contractId')?.touched) {

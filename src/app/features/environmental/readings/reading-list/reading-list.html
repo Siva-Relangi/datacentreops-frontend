@@ -1,7 +1,9 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4>Environmental Readings</h4>
   <div class="d-flex gap-2">
-    <a routerLink="/environmental/incidents" class="btn btn-outline-primary btn-sm">View Incidents</a>
+    <a routerLink="/environmental/incidents" class="btn btn-outline-primary btn-sm"
+      >View Incidents</a
+    >
     <a routerLink="/environmental/readings/new" class="btn btn-primary btn-sm">+ Log Reading</a>
   </div>
 </div>
@@ -19,39 +21,45 @@
 }
 
 @if (readings().length > 0) {
-  <table class="table table-hover bg-white">
-    <thead>
-      <tr>
-        <th>Hall</th>
-        <th>Sensor</th>
-        <th>Type</th>
-        <th>Value</th>
-        <th>Reading Time</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (r of readings(); track r.readingId) {
+  <div class="table-responsive">
+    <table class="table table-hover bg-white">
+      <thead>
         <tr>
-          <td>{{ r.hallId }}</td>
-          <td>{{ r.sensorId }}</td>
-          <td>{{ r.readingType }}</td>
-          <td>{{ r.value }} {{ r.unit }}</td>
-          <td>{{ r.readingTime | date:'short' }}</td>
-          <td>
-            <span class="badge"
-              [class.bg-success]="r.status === 'NORMAL'"
-              [class.bg-warning]="r.status === 'WARNING'"
-              [class.bg-danger]="r.status === 'CRITICAL'">
-              {{ r.status }}
-            </span>
-          </td>
-          <td>
-            <button class="btn btn-outline-danger btn-sm" (click)="deleteReading(r.readingId)">Delete</button>
-          </td>
+          <th>Hall</th>
+          <th>Sensor</th>
+          <th>Type</th>
+          <th>Value</th>
+          <th>Reading Time</th>
+          <th>Status</th>
+          <th></th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (r of readings(); track r.readingId) {
+          <tr>
+            <td>{{ r.hallId }}</td>
+            <td>{{ r.sensorId }}</td>
+            <td>{{ r.readingType }}</td>
+            <td>{{ r.value }} {{ r.unit }}</td>
+            <td>{{ r.readingTime | date: 'short' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.bg-success]="r.status === 'NORMAL'"
+                [class.bg-warning]="r.status === 'WARNING'"
+                [class.bg-danger]="r.status === 'CRITICAL'"
+              >
+                {{ r.status }}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-outline-danger btn-sm" (click)="deleteReading(r.readingId)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }

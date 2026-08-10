@@ -2,8 +2,12 @@
   <h4>Cross-Connects</h4>
   <div class="d-flex gap-2">
     @if (isPrivileged) {
-      <a routerLink="/connectivity/carriers" class="btn btn-outline-primary btn-sm">View Carriers</a>
-      <a routerLink="/connectivity/cross-connects/new" class="btn btn-primary btn-sm">+ Add Cross-Connect</a>
+      <a routerLink="/connectivity/carriers" class="btn btn-outline-primary btn-sm"
+        >View Carriers</a
+      >
+      <a routerLink="/connectivity/cross-connects/new" class="btn btn-primary btn-sm"
+        >+ Add Cross-Connect</a
+      >
     }
   </div>
 </div>
@@ -19,60 +23,74 @@
 }
 
 @if (crossConnects().length > 0) {
-  <table class="table table-hover bg-white">
-    <thead>
-      <tr>
-        <th>Customer</th>
-        <th>Type</th>
-        <th>Port A</th>
-        <th>Port Z</th>
-        <th>Bandwidth</th>
-        <th>Carrier</th>
-        <th>Monthly Cost</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (item of crossConnects(); track item.crossConnectId) {
+  <div class="table-responsive">
+    <table class="table table-hover bg-white">
+      <thead>
         <tr>
-          <td>{{ item.customerId }}</td>
-          <td>{{ item.connectionType }}</td>
-          <td>{{ item.portA }}</td>
-          <td>{{ item.portZ }}</td>
-          <td>{{ item.bandwidth }}</td>
-          <td>{{ item.carrierId ?? '-' }}</td>
-          <td>{{ item.monthlyCost | currency }}</td>
-          <td>
-            @if (isPrivileged) {
-              <select
-                class="form-select form-select-sm"
-                style="width: auto; display: inline-block;"
-                [value]="item.status"
-                (change)="onStatusChange(item, $any($event.target).value)">
-                <option value="ORDERED">Ordered</option>
-                <option value="PROVISIONED">Provisioned</option>
-                <option value="ACTIVE">Active</option>
-                <option value="DECOMMISSIONED">Decommissioned</option>
-              </select>
-            } @else {
-              <span class="badge"
-                [class.bg-secondary]="item.status === 'ORDERED'"
-                [class.bg-info]="item.status === 'PROVISIONED'"
-                [class.bg-success]="item.status === 'ACTIVE'"
-                [class.bg-dark]="item.status === 'DECOMMISSIONED'">
-                {{ item.status }}
-              </span>
-            }
-          </td>
-          <td>
-            @if (isPrivileged) {
-              <a [routerLink]="['/connectivity/cross-connects', item.crossConnectId, 'edit']" class="btn btn-outline-secondary btn-sm me-1">Edit</a>
-              <button class="btn btn-outline-danger btn-sm" (click)="deleteItem(item.crossConnectId)">Delete</button>
-            }
-          </td>
+          <th>Customer</th>
+          <th>Type</th>
+          <th>Port A</th>
+          <th>Port Z</th>
+          <th>Bandwidth</th>
+          <th>Carrier</th>
+          <th>Monthly Cost</th>
+          <th>Status</th>
+          <th></th>
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (item of crossConnects(); track item.crossConnectId) {
+          <tr>
+            <td>{{ item.customerId }}</td>
+            <td>{{ item.connectionType }}</td>
+            <td>{{ item.portA }}</td>
+            <td>{{ item.portZ }}</td>
+            <td>{{ item.bandwidth }}</td>
+            <td>{{ item.carrierId ?? '-' }}</td>
+            <td>{{ item.monthlyCost | currency }}</td>
+            <td>
+              @if (isPrivileged) {
+                <select
+                  class="form-select form-select-sm"
+                  style="width: auto; display: inline-block"
+                  [value]="item.status"
+                  (change)="onStatusChange(item, $any($event.target).value)"
+                >
+                  <option value="ORDERED">Ordered</option>
+                  <option value="PROVISIONED">Provisioned</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="DECOMMISSIONED">Decommissioned</option>
+                </select>
+              } @else {
+                <span
+                  class="badge"
+                  [class.bg-secondary]="item.status === 'ORDERED'"
+                  [class.bg-info]="item.status === 'PROVISIONED'"
+                  [class.bg-success]="item.status === 'ACTIVE'"
+                  [class.bg-dark]="item.status === 'DECOMMISSIONED'"
+                >
+                  {{ item.status }}
+                </span>
+              }
+            </td>
+            <td>
+              @if (isPrivileged) {
+                <a
+                  [routerLink]="['/connectivity/cross-connects', item.crossConnectId, 'edit']"
+                  class="btn btn-outline-secondary btn-sm me-1"
+                  >Edit</a
+                >
+                <button
+                  class="btn btn-outline-danger btn-sm"
+                  (click)="deleteItem(item.crossConnectId)"
+                >
+                  Delete
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 }
