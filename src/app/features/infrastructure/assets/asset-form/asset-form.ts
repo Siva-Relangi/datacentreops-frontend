@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { InstalledAssetService } from '../../services/installed-asset.service';
 import { RackService } from '../../services/rack.service';
 import { RackResponse } from '../../models/rack.model';
-import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-asset-form',
@@ -18,7 +17,6 @@ export class AssetForm implements OnInit {
   form: FormGroup;
   assetId: number | null = null;
   isEditMode = false;
-  isColoCustomer = false;
 
   racks = signal<RackResponse[]>([]);
   loading = signal(false);
@@ -28,7 +26,6 @@ export class AssetForm implements OnInit {
     private fb: FormBuilder,
     private assetService: InstalledAssetService,
     private rackService: RackService,
-    private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
   ) {
@@ -47,15 +44,7 @@ export class AssetForm implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isColoCustomer = this.authService.role() === 'COLO_CUSTOMER';
-    const myCustomerId = this.isColoCustomer ? this.authService.customerId() : undefined;
-
-    // Scope the Rack dropdown to only this customer's own racks
-    const racks$ = this.isColoCustomer
-      ? this.rackService.search(undefined, myCustomerId ?? undefined)
-      : this.rackService.getAll();
-
-    racks$.subscribe({
+    this.rackService.getAll().subscribe({
       next: (racks) => this.racks.set(racks),
       error: () => this.errorMessage.set('Failed to load racks for selection.')
     });
@@ -75,9 +64,6 @@ export class AssetForm implements OnInit {
           this.loading.set(false);
         }
       });
-    } else if (this.isColoCustomer && myCustomerId) {
-      // Auto-fill and lock customerId for a new asset raised by a Colo Customer
-      this.form.patchValue({ customerId: myCustomerId });
     }
   }
 
